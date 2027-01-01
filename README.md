@@ -4,7 +4,7 @@
 
 A book for two readers: the executive who signs the cloud bill, and the engineer who would build the alternative. It follows a composite enterprise, **Meridian**, from a cloud invoice to a working sovereign platform — and checks every claim along the way against a real one.
 
-**Status: second draft, September 2026.** The *Draft notes* sections have been stripped from the manuscript; every open question they held is collected in [`draft-notes-archive.md`](draft-notes-archive.md), and the manuscript that still carried them inline is preserved at the git tag `with-draft-notes`.
+**Status: second draft, January 2027.** The *Draft notes* sections have been stripped from the manuscript; every open question they held is collected in [`draft-notes-archive.md`](draft-notes-archive.md), and the manuscript that still carried them inline is preserved at the git tag `with-draft-notes`.
 
 ## How the book keeps score
 
@@ -68,7 +68,7 @@ pip install markdown
 
 Each chapter page is self-contained HTML with light and dark themes; fonts load from Google Fonts.
 
-`build_pdf.sh` assembles every chapter into one print-styled document (figures inlined as data URIs, so it is a single self-contained file), renders it with headless Chrome, then uses Ghostscript to add page numbers and nested bookmarks — Chrome implements neither. The result is **`own-your-cloud.pdf`**: 217 A4 pages, front cover to back cover, with a clickable contents page, 28 bookmarks, and vector figures. The covers come from [`cover/cover.html`](cover/cover.html) (drawn in Claude Design at 720 px wide and zoomed to fill an A4 page), so they are the first and last pages of the same Chrome print; the front cover, title page and back cover carry no page number. It needs `google-chrome` or `chromium`; `gs` and `poppler-utils` are optional and only affect page numbers and bookmarks.
+`build_pdf.sh` assembles every chapter into one print-styled document (figures inlined as data URIs, so it is a single self-contained file), renders it with headless Chrome, then uses Ghostscript to add page numbers and nested bookmarks — Chrome implements neither. The result is **`own-your-cloud.pdf`**: 232 A4 pages, front cover to back cover, with a clickable contents page, 28 bookmarks, and vector figures. The covers come from [`cover/cover.html`](cover/cover.html) (drawn in Claude Design at 720 px wide and zoomed to fill an A4 page), so they are the first and last pages of the same Chrome print; the front cover, title page and back cover carry no page number. It needs `google-chrome` or `chromium`; `gs` and `poppler-utils` are optional and only affect page numbers and bookmarks.
 
 ## License
 

@@ -404,45 +404,45 @@ td strong { color: var(--accent); font-weight: 600; }
       <dt>Two voices</dt>
       <dd><span class="legend-fiction">Meridian</span> scenes are composite fiction. <span class="legend-record">Build log</span> sections, and every number in them, come from the repository.</dd>
       <dt>Length</dt>
-      <dd>About 9,200 words · about 40 minutes to read</dd>
+      <dd>About 9,800 words · about 43 minutes to read</dd>
     </dl>
   </header>
 
 <p>Eight appendices, for readers who want to check the book rather than take its word. Each was checked against the repository and the running platform on 17 September 2026 (Appendix G, on 18 September). Where the repository's own documentation disagrees with what was running, both are shown.</p>
 <ul>
-<li><strong>A. The repo, stage by stage</strong> — what each directory does, and the <code>make</code> targets that matter.</li>
-<li><strong>B. Addresses that must not move</strong> — the network address plan, as reserved and as found.</li>
-<li><strong>C. The failure-mode catalog</strong> — every documented failure, grouped by what you would see.</li>
-<li><strong>D. The measurement protocol</strong> — the figures as last measured, and the rules for measuring them again.</li>
-<li><strong>E. The ten labs</strong> — the agent-platform labs, with their original honesty markers and what this book re-checked.</li>
-<li><strong>F. A glossary for the boardroom</strong> — one plain-English sentence per term.</li>
-<li><strong>G. Key files, quoted</strong> — the load-bearing code and manifests, verbatim, for readers without the companion repository.</li>
-<li><strong>H. Sources</strong> — what the book draws on, and which of it a reader can check.</li>
+<li><strong>A. The repo, stage by stage</strong>: what each directory does, and the <code>make</code> targets that matter.</li>
+<li><strong>B. Addresses that must not move</strong>: the network address plan, as reserved and as found.</li>
+<li><strong>C. The failure-mode catalog</strong>: every documented failure, grouped by what you would see.</li>
+<li><strong>D. The measurement protocol</strong>: the figures as last measured, and the rules for measuring them again.</li>
+<li><strong>E. The ten labs</strong>: the agent-platform labs, with their original status markers and what this book re-checked.</li>
+<li><strong>F. A glossary for the boardroom</strong>: one plain-English sentence per term.</li>
+<li><strong>G. Key files, quoted</strong>: the load-bearing code and manifests, verbatim, for readers without the companion repository.</li>
+<li><strong>H. Sources</strong>: what the book draws on, and which of it a reader can check.</li>
 </ul>
 <h2 id="appendix-a-the-repo-stage-by-stage">Appendix A — The repo, stage by stage</h2>
 <p class="dateline dateline-record">Build log · 17 September 2026</p>
-<p>The numbered directories run in order. Four prerequisites are <strong>not</strong> created by any script, and are easy to forget when reproducing the platform: the two Kind clusters themselves (<code>cluster1</code> and <code>cluster2</code>); KubeVirt (v1.9.0) and CDI (v1.66.0) on <code>cluster2</code>; and the <code>ubuntu-noble-dv</code> base disk image the golden-image bake starts from.</p>
+<p>The numbered directories run in order. Four prerequisites are not created by any script, and are easy to forget when reproducing the platform: the two Kind clusters themselves (<code>cluster1</code> and <code>cluster2</code>); KubeVirt (v1.9.0) and CDI (v1.66.0) on <code>cluster2</code>; and the <code>ubuntu-noble-dv</code> base disk image the golden-image bake starts from.</p>
 <h3 id="00-prereqs">00-prereqs</h3>
 <p><code>install-clusterctl.sh</code> installs <code>clusterctl</code>, the Cluster API command-line tool. <em>Target:</em> <code>make prereqs</code>.</p>
 <h3 id="01-metallb">01-metallb</h3>
-<p>Installs MetalLB, which gives Services on the workstation's Docker network real IP addresses, and configures the address pool for <code>cluster2</code> (now <code>.211–.225</code>, widened by <code>07-istio-advanced</code>). <strong>Do not run it against <code>cluster1</code></strong>: it tries to substitute a placeholder that does not exist in its configuration file, so it would advertise <code>cluster2</code>'s range on the shared network (Appendix B). <em>Target:</em> <code>make metallb</code>.</p>
+<p>Installs MetalLB, which gives Services on the workstation's Docker network real IP addresses, and configures the address pool for <code>cluster2</code> (now <code>.211–.225</code>, widened by <code>07-istio-advanced</code>). Do not run it against <code>cluster1</code>: it tries to substitute a placeholder that does not exist in its configuration file, so it would advertise <code>cluster2</code>'s range on the shared network (Appendix B). <em>Target:</em> <code>make metallb</code>.</p>
 <h3 id="02-capi-init">02-capi-init</h3>
-<p><code>init-management-cluster.sh</code> turns <code>cluster2</code> into a cluster factory. It installs Cluster API v1.14.2, the KubeVirt infrastructure provider (CAPK) v0.11.2, and the k3s bootstrap and control-plane providers v0.3.0. It then replaces a dead proxy image those providers ship (Chapter 19), and runs <code>scripts/configure-kubevirt-perf.sh</code>, which applies the CPU setting that cut eight seconds from every VM start (Chapter 8). That auto-run can silently do nothing — not, as first diagnosed, because it races KubeVirt's start-up, but because the script's own readiness waits can outlast whatever time limit its caller imposes, and it is killed before reaching that last step (Chapter 19). Check afterwards that the setting landed. <em>Targets:</em> <code>make capi-init</code>, <code>make kubevirt-perf</code>.</p>
+<p><code>init-management-cluster.sh</code> turns <code>cluster2</code> into a cluster factory. It installs Cluster API v1.14.2, the KubeVirt infrastructure provider (CAPK) v0.11.2, and the k3s bootstrap and control-plane providers v0.3.0. It then replaces a dead proxy image those providers ship (Chapter 19), and runs <code>scripts/configure-kubevirt-perf.sh</code>, which applies the CPU setting that cut eight seconds from every VM start (Chapter 8). That auto-run can silently do nothing, not, as first diagnosed, because it races KubeVirt's start-up, but because the script's own readiness waits can outlast whatever time limit its caller imposes, and it is killed before reaching that last step (Chapter 19). Check afterwards that the setting landed. <em>Targets:</em> <code>make capi-init</code>, <code>make kubevirt-perf</code>.</p>
 <h3 id="03-target-cluster">03-target-cluster</h3>
 <p>The cluster declarations. <code>target-cluster-warm.yaml</code> is the default: seven objects in 258 lines, parallel worker boot, fixed demonstration certificate authorities in <code>warm-ca/</code> (Chapter 4). <code>target-cluster-lite.yaml</code>, <code>target-cluster.yaml</code> and <code>target-cluster-parallel.yaml</code> are older, slower paths on the <code>:latest</code> image. <code>generate-cluster.sh</code> and the <code>.tmpl.yaml</code> files render variants. The golden-image tooling sits at the top level (<code>bake-common.sh</code>, <code>bake-golden-image*.sh</code>, <code>build-containerdisk.sh</code>) and in <code>scripts/</code> (<code>seed-cluster-secrets.sh</code>, <code>gen-warm-ca.sh</code>, <code>fix-registry-hosts.sh</code>). <em>Targets:</em> <code>make target-cluster</code> (which runs <code>registry-fix</code>, then <code>ensure-warm-image</code>, then seeds the secrets and applies the warm manifest); <code>make clean</code>.</p>
 <p><em>Caution:</em> <code>ensure-warm-image</code> checks that the image <em>tag</em> exists, not what is inside it. After the September upgrade, the <code>:latest</code> and <code>:preinit</code> images still carried the old k3s binary (Chapter 19).</p>
 <h3 id="04-verify">04-verify</h3>
 <p><code>verify-cluster.sh</code> waits for the target cluster's virtual machines and checks its health. It also refreshes the agents' copy of the target cluster's credentials. <em>Target:</em> <code>make verify</code>.</p>
 <h3 id="05-istio">05-istio</h3>
-<p>The "before" picture, kept on purpose (Chapter 10). <code>install-istio-ambient.sh</code> installs Istio 1.28 on the target cluster — outside Istio's tested range on Kubernetes 1.37. <code>cross-cluster-demo.sh</code> is the eight-step hand-plumbed demo, and <code>cross-cluster-mindmap.html</code> is its diagram. <em>Target:</em> <code>make istio</code>.</p>
+<p>The "before" picture, kept on purpose (Chapter 10). <code>install-istio-ambient.sh</code> installs Istio 1.28 on the target cluster, outside Istio's tested range on Kubernetes 1.37. <code>cross-cluster-demo.sh</code> is the eight-step hand-plumbed demo, and <code>cross-cluster-mindmap.html</code> is its diagram. <em>Target:</em> <code>make istio</code>.</p>
 <h3 id="06-sympozium">06-sympozium</h3>
 <p>The agent platform. <code>install-sympozium.sh</code> pins chart 0.10.75. The three serving agents are <code>cluster2-agent.yaml</code>, <code>target-cluster-agent.yaml</code> and <code>mesh-sre-agent.yaml</code>. Their extra permissions are <code>agent-kubevirt-rbac.yaml</code> and <code>agent-istio-rbac.yaml</code>, now bound to a group rather than one account (Chapter 15). Their network rule is <code>agent-egress-ollama.yaml</code>. The <code>fix-*.sh</code> scripts each answer a pitfall in Appendix C; <code>labs/</code> holds the ten labs (Appendix E); <code>demo-mesh-sre.sh</code> is the recorded agent demo. <code>cost-analyzer.yaml</code> and <code>incident-responder.yaml</code> cannot be applied on the current chart (Chapter 16). <em>Targets:</em> <code>make sympozium-install</code>, <code>make sympozium-lb</code>.</p>
 <h3 id="07-istio-advanced">07-istio-advanced</h3>
-<p>The "after" picture: five acts on Istio 1.31 across <code>cluster1</code> and <code>cluster2</code> — Gateway API, waypoints, multicluster, the AI gateway, and observability — plus <code>verify.sh</code> (22 checks) and <code>clean.sh</code> (Chapters 11 and 12). <em>Targets:</em> <code>make istio-adv-prereqs</code>, <code>istio-adv-install</code>, <code>istio-adv-act1</code> to <code>act5</code>, <code>istio-adv-demo</code>, <code>istio-adv-verify</code>, <code>istio-adv-clean</code>.</p>
+<p>The "after" picture: five acts on Istio 1.31 across <code>cluster1</code> and <code>cluster2</code>: Gateway API, waypoints, multicluster, the AI gateway, and observability, plus <code>verify.sh</code> (22 checks) and <code>clean.sh</code> (Chapters 11 and 12). <em>Targets:</em> <code>make istio-adv-prereqs</code>, <code>istio-adv-install</code>, <code>istio-adv-act1</code> to <code>act5</code>, <code>istio-adv-demo</code>, <code>istio-adv-verify</code>, <code>istio-adv-clean</code>.</p>
 <h3 id="scripts">scripts/</h3>
 <p>The measurement instruments <code>phase-timings.sh</code> and <code>time-to-ready.sh</code> (Appendix D), along with <code>configure-kubevirt-perf.sh</code>, <code>fix-registry-hosts.sh</code>, <code>seed-cluster-secrets.sh</code>, <code>gen-warm-ca.sh</code>, <code>render-cluster.sh</code>, <code>render-demo-video.sh</code> and <code>import-base-images.sh</code>.</p>
 <h3 id="ui">ui/</h3>
-<p>The web console: a React frontend and a Go backend (port 8080), with SRE, AI and Visual modes (Chapters 12 and 13). <code>run-ui.sh</code> starts both for development. The production manifest in <code>ui/k8s/</code> was not deployed on 17 September: the <code>kubeui</code> namespace did not exist. <em>Targets:</em> <code>make ui</code>, <code>make ui-build</code>. Since 13 October the backend also runs the target cluster in <strong>on-demand mode</strong> by default (Chapter 9): <code>handlers/activator.go</code> is the front door that builds the cluster on first access, <code>handlers/activity.go</code> decides when an unused cluster is deleted, and <code>ui/k8s/target-frontdoor.yaml</code> gives the front door its address. <code>POOL_MODE=standby</code> restores the always-built standby; <code>POOL_IDLE_TTL</code> sets the idle limit (default <code>1h</code>).</p>
+<p>The web console: a React frontend and a Go backend (port 8080), with SRE, AI and Visual modes (Chapters 12 and 13). <code>run-ui.sh</code> starts both for development. The production manifest in <code>ui/k8s/</code> was not deployed on 17 September: the <code>kubeui</code> namespace did not exist. <em>Targets:</em> <code>make ui</code>, <code>make ui-build</code>. Since 13 October the backend also runs the target cluster in on-demand mode by default (Chapter 9): <code>handlers/activator.go</code> is the front door that builds the cluster on first access, <code>handlers/activity.go</code> decides when an unused cluster is deleted, and <code>ui/k8s/target-frontdoor.yaml</code> gives the front door its address. <code>POOL_MODE=standby</code> restores the always-built standby; <code>POOL_IDLE_TTL</code> sets the idle limit (default <code>1h</code>).</p>
 <h3 id="docs-and-the-top-level">docs/, and the top level</h3>
 <p><code>docs/sub-60s-cluster-strategy.md</code> records the cluster-speed work and its dead ends (Chapters 7 and 8). <code>docs/warm-pool-strategy.md</code> covers the standby (Chapter 9), and <code>docs/demo/</code> holds the recorded agent demo. At the top level: <code>CLAUDE.md</code>, the platform's operating memory and pitfall list; <code>Sovereign_Cloud_Agentic_Strategy.md</code>, the agent strategy (Chapters 3, 14 and 16); <code>demo.sh</code> and <code>show-cluster.sh</code>, the original demo, whose narration has drifted (Chapter 5); and <code>target-cluster-kubeconfig</code>, the target cluster's credentials file.</p>
 <h3 id="the-make-targets-that-matter">The make targets that matter</h3>
@@ -463,8 +463,8 @@ td strong { color: var(--accent); font-weight: 600; }
 </tr>
 <tr>
 <td><code>make target-cluster</code></td>
-<td>Builds the default warm cluster</td>
-<td>18.1 s to both nodes ready, 30 September (Appendix D); 33.7 s on 17 September</td>
+<td>Builds the default cluster: since 21 October, two worker VMs against the resident control-plane pod (<code>make hosted-cp</code>)</td>
+<td>About 9 s to both nodes ready, 21 October (Appendix D); the VM control plane, now <code>make target-cluster-warm</code>, 18.1 s on 30 September and 33.7 s on 17 September</td>
 </tr>
 <tr>
 <td><code>make clean</code></td>
@@ -494,7 +494,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <tr>
 <td><code>make phase-timings</code></td>
 <td>Per-phase breakdown of a cluster build</td>
-<td>Counts nodes, not names — see Appendix D</td>
+<td>Counts nodes, not names; see Appendix D</td>
 </tr>
 <tr>
 <td><code>make registry-fix</code></td>
@@ -551,7 +551,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <tbody>
 <tr>
 <td><code>.200</code></td>
-<td><code>httpbin-lb</code> — legacy <code>05-istio</code> demo</td>
+<td><code>httpbin-lb</code>, legacy <code>05-istio</code> demo</td>
 <td>cluster1</td>
 <td>No</td>
 <td>9</td>
@@ -588,7 +588,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <td><code>.211</code></td>
 <td>Web console frontend</td>
 <td>cluster2</td>
-<td>No — not deployed</td>
+<td>No, not deployed</td>
 <td>10</td>
 </tr>
 <tr>
@@ -614,14 +614,14 @@ td strong { color: var(--accent); font-weight: 600; }
 </tr>
 <tr>
 <td><code>.215</code></td>
-<td>Target cluster API server</td>
+<td>Target cluster API server (since 21 October the resident server pod, or the VM control plane, never both)</td>
 <td>cluster2</td>
 <td>Yes</td>
 <td>18</td>
 </tr>
 <tr>
 <td><code>.216</code></td>
-<td>Target-cluster nginx proxy — legacy <code>05-istio</code>, only while it runs</td>
+<td>Target-cluster nginx proxy, legacy <code>05-istio</code>, only while it runs</td>
 <td>cluster2</td>
 <td>No</td>
 <td>5</td>
@@ -670,7 +670,7 @@ td strong { color: var(--accent); font-weight: 600; }
 </tr>
 <tr>
 <td><code>.223</code></td>
-<td>Target-cluster front door, on-demand mode — added 13 October, after this table's survey</td>
+<td>Target-cluster front door, on-demand mode, added 13 October, after this table's survey</td>
 <td>cluster2</td>
 <td>Not surveyed</td>
 <td>Not counted</td>
@@ -678,7 +678,7 @@ td strong { color: var(--accent); font-weight: 600; }
 </tbody>
 </table></div>
 <p>"Files naming it" counts shell, YAML, Go, TypeScript, env and Makefile files outside <code>book/</code>. Seven of the seventeen addresses reserved on 17 September were not in use that day, and every one of them is still written into between three and ten files.</p>
-<p>The node addresses on the same network matter too. <code>172.18.0.1</code> is the host, where the models run. <code>.2</code>, <code>.3</code> and <code>.4</code> were <code>cluster1-control-plane</code>, <code>cluster2-control-plane</code> and the image registry — in that order <em>on that day</em>. Docker hands those addresses out in the order containers join the network, which is why <code>172.18.0.2:5000</code>, the registry address baked into image references, is an alias that only containerd resolves (Appendix C.5).</p>
+<p>The node addresses on the same network matter too. <code>172.18.0.1</code> is the host, where the models run. <code>.2</code>, <code>.3</code> and <code>.4</code> were <code>cluster1-control-plane</code>, <code>cluster2-control-plane</code> and the image registry, in that order <em>on that day</em>. Docker hands those addresses out in the order containers join the network, which is why <code>172.18.0.2:5000</code>, the registry address baked into image references, is an alias that only containerd resolves (Appendix C.5).</p>
 <h3 id="pool-discipline">Pool discipline</h3>
 <ul>
 <li><strong>Never overlap pools.</strong> One cluster's installer must never advertise another's range.</li>
@@ -690,9 +690,9 @@ td strong { color: var(--accent); font-weight: 600; }
 </ul>
 <h2 id="appendix-c-the-failure-mode-catalog">Appendix C — The failure-mode catalog</h2>
 <p class="dateline dateline-record">Build log · February–September 2026</p>
-<p>The platform's operating notes list 23 pitfalls, and the chapters of this book found more. They are grouped here by <strong>what you would see</strong>, because that is what an engineer has at 2 a.m. The most expensive group is not the crashes. It is the failures that look like success.</p>
+<p>The platform's operating notes list 23 pitfalls, and the chapters of this book found more. They are grouped here by what you would see, because that is what an engineer has at 2 a.m. The most expensive group is the failures that look like success.</p>
 <h3 id="c1-a-crash-loop-with-exit-code-2-and-no-log-output">C.1 A crash loop with exit code 2 and no log output</h3>
-<p>One sidecar — the agent platform's <code>web-proxy</code> — produced this identical symptom from four different causes.</p>
+<p>One sidecar (the agent platform's <code>web-proxy</code>) produced this identical symptom from four different causes.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -755,7 +755,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <td><code>:warm</code> rebaked; <code>:latest</code> and <code>:preinit</code> still stale</td>
 </tr>
 <tr>
-<td>Built-in SkillPacks "silently dropped" at install — really the chart applying them before its own admission webhook was serving</td>
+<td>Built-in SkillPacks "silently dropped" at install, really the chart applying them before its own admission webhook was serving</td>
 <td><code>helm install</code></td>
 <td><code>fix-missing-builtin-skillpacks.sh</code></td>
 </tr>
@@ -802,8 +802,13 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>Fixed 23 September: <code>cloud-provider=external</code> removed. The fix exposed C.5's VM-to-VM row</td>
 </tr>
 <tr>
+<td>After <code>kubectl delete cluster</code>, both Node objects stayed in the resident server, still <code>Ready</code></td>
+<td>Hosted control plane, from 21 October: Cluster API deletes Nodes through a control-plane object, and this cluster has none (Chapter 8)</td>
+<td>Every console teardown deletes them explicitly; a hand-run delete must too</td>
+</tr>
+<tr>
 <td>A ghost node baked into the golden image satisfied "2 nodes Ready" before the worker joined</td>
-<td>Both timing scripts, and (found 18 September) the UI backend's own <code>targetNodesReady</code> — used by both the Deploy button's build path and the warm pool (Chapter 7, Chapter 9)</td>
+<td>Both timing scripts, and (found 18 September) the UI backend's own <code>targetNodesReady</code>, used by both the Deploy button's build path and the warm pool (Chapter 7, Chapter 9)</td>
 <td>Measure/count by name (Appendix D); fixed in <code>pool.go</code> 18 September, standalone scripts still not fixed</td>
 </tr>
 <tr>
@@ -847,6 +852,11 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>Cluster API reported <code>Available=False</code> (<code>WaitingForKthreesServer</code>) for a working cluster</td>
 <td>k3s control-plane provider v0.3.0 (Chapter 4)</td>
 <td>Not investigated</td>
+</tr>
+<tr>
+<td>The API server answered <code>/readyz</code> with 401, so a probe read a healthy server as down</td>
+<td>Hosted k3s server, unauthenticated <code>/readyz</code> (Chapter 8, 21 October; the VM server answered 200)</td>
+<td>Pod probes use <code>/v1-k3s/readyz</code> with the node token; the front door counts Ready nodes instead (Chapter 9)</td>
 </tr>
 </tbody>
 </table></div>
@@ -896,7 +906,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>Hand-plumbed proxy (before); east-west gateways (after)</td>
 </tr>
 <tr>
-<td>In on-demand mode, a sleeping cluster does not answer at <code>.215</code> but wakes through <code>.223</code>; and a kubeconfig aimed at <code>.215</code> keeps working without ever counting as use, so the cluster is deleted under its user after an hour</td>
+<td>In on-demand mode, a sleeping cluster does not answer at <code>.215</code> but wakes through <code>.223</code> (since 21 October <code>.215</code> always answers, with no nodes behind it); and a kubeconfig aimed at <code>.215</code> keeps working without ever counting as use, so the cluster is deleted under its user after an hour</td>
 <td>Target cluster, from 13 October (Chapter 9)</td>
 <td>By design. Use the published kubeconfig, which points at <code>.223</code>; <code>make verify</code> rewrites it to <code>.215</code></td>
 </tr>
@@ -992,6 +1002,11 @@ td strong { color: var(--accent); font-weight: 600; }
 <td><code>LinkLocalAddressing=no</code>, baked 23 September</td>
 </tr>
 <tr>
+<td>The server pod waited for its own Service, which has no endpoints until the pod is ready</td>
+<td>Hosted k3s server with <code>--disable-agent</code>: its egress proxy dials the advertised address at startup (Chapter 8)</td>
+<td><code>publishNotReadyAddresses: true</code> on the Service</td>
+</tr>
+<tr>
 <td><code>helm upgrade --wait</code> polls an intentionally suspended example MCPServer</td>
 <td>Sympozium upgrades</td>
 <td>Drop <code>--wait</code>; verify by hand</td>
@@ -1080,6 +1095,11 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>March 2026 (Chapter 10)</td>
 <td>The mind map and README diagram still describe the old network</td>
 </tr>
+<tr>
+<td>The control plane moved from a VM into a resident pod on cluster2; both VMs became workers</td>
+<td>21 October 2026 (Chapter 8)</td>
+<td><code>.215</code> now has one owner: the old VM control plane claims the same address, and the platform refuses to run both. The console's mesh topology view still draws a control-plane VM</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="appendix-d-the-measurement-protocol">Appendix D — The measurement protocol</h2>
@@ -1096,13 +1116,18 @@ td strong { color: var(--accent); font-weight: 600; }
 <tbody>
 <tr>
 <td>Cluster bring-up, both nodes ready</td>
-<td><strong>18.1 s</strong> median (18.1 / 17.7 / 18.3 / 18.1 / 18.1)</td>
-<td>30 September, N=5, by node name, clean teardown between runs, warm manifest, Kubernetes 1.37 (platform repository, <code>docs/sub-60s-cluster-strategy.md</code> §11). Was 33.7 s on 17 September</td>
+<td><strong>about 9 s</strong>: 8.8 / 8.5 / 8.5 in the last three runs; 8.5–9.5 s across the day. Re-measured 10 November: 8.8 / 8.4 / 9.3 s, median 8.8 s, VMs running at 3.5 / 3.8 / 3.7 s</td>
+<td>21 October, N=3 per step (below rule 2); 10 November, a second N=3 with no changes in between (not pooled; raw rows in <code>measurements/ch08-hosted-bringup-20261110.tsv</code>, a summary reported by the session that ran the script, whose own output was not saved), clean teardown between runs, hosted control plane and <code>:agent</code> image, <code>scripts/time-to-ready-hosted.sh</code> (platform repository, <code>docs/sub-60s-cluster-strategy.md</code> §12, branch <code>feat/hosted-control-plane</code>). A different boundary from the row below: the control plane is already running</td>
 </tr>
 <tr>
-<td>Control plane alone</td>
+<td>Cluster bring-up, VM control plane</td>
+<td><strong>18.1 s</strong> median (18.1 / 17.7 / 18.3 / 18.1 / 18.1)</td>
+<td>30 September, N=5, by node name, clean teardown between runs, warm manifest, Kubernetes 1.37 (§11). Was 33.7 s on 17 September</td>
+</tr>
+<tr>
+<td>Control plane alone, VM</td>
 <td><strong>14.3 s</strong> median</td>
-<td>Same runs; was 24.7 s</td>
+<td>Same runs; was 24.7 s. On the hosted path it is a resident pod, Ready about 6 s after creation</td>
 </tr>
 <tr>
 <td>Teardown</td>
@@ -1110,9 +1135,14 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>8 October, N=5 (spread 0.39 s), Chapter 17's drill re-run. On 19 September (N=5, spread 1.24 s): returns at 10.13 s, machines stop at 35.6 s, last object at 45.73 s, which superseded an 18.9 s single run from 17 September</td>
 </tr>
 <tr>
+<td>Teardown, hosted control plane</td>
+<td>about 12–13 s until VMs and Nodes are gone</td>
+<td>21 October, platform notes, single runs, not pre-registered; not reconciled with the 40.02 s above, which was the VM control plane</td>
+</tr>
+<tr>
 <td>Destroy to first served request</td>
 <td><strong>59.97 s</strong> median (59.06–60.46)</td>
-<td>8 October, N=5, pre-registered boundaries; 81.96 s on 19 September</td>
+<td>8 October, N=5, pre-registered boundaries, VM control plane; 81.96 s on 19 September. Not re-run on the hosted path</td>
 </tr>
 <tr>
 <td>Standby claim</td>
@@ -1120,9 +1150,14 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>18 September, by name-based readiness check, warm-image standby; was 194 ms in June</td>
 </tr>
 <tr>
-<td>On-demand wake, no cluster to first <code>kubectl</code> answer</td>
-<td><strong>15.3 s</strong> median (15.3 / 15.3 / 15.7)</td>
-<td>Mid-October, N=3, through the front door at <code>.223</code> (platform repository, <code>CLAUDE.md</code>, "On-demand mode"). A different boundary from the 18.1 s: the API answers on the control plane alone. Both nodes <code>Ready</code> at about 20.5 s</td>
+<td>On-demand wake, no cluster to <code>kubectl get nodes</code> listing both nodes <code>Ready</code></td>
+<td><strong>10.4 s</strong></td>
+<td>21 October, <strong>N=1</strong>, hosted control plane, through the front door at <code>.223</code>, which now waits for two Ready nodes (platform repository, <code>docs/sub-60s-cluster-strategy.md</code> §12)</td>
+</tr>
+<tr>
+<td>On-demand wake, VM control plane</td>
+<td><strong>15.3 s</strong> median (15.3 / 15.3 / 15.7) to first answer; both nodes <code>Ready</code> at about 20.5 s</td>
+<td>Mid-October, N=3 (<code>CLAUDE.md</code>, "On-demand mode"). The API answered on the control plane alone</td>
 </tr>
 <tr>
 <td>On-demand idle delete</td>
@@ -1211,18 +1246,54 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>18.1 / 17.7 / 18.3 / 18.1 / 18.1</td>
 <td>0.6 s</td>
 </tr>
+<tr>
+<td>Control plane hosted as a pod, <code>:warm</code> image (21 October)</td>
+<td>14.2 s</td>
+<td>14.6 / 14.2 / 14.2</td>
+<td>0.4 s</td>
+</tr>
+<tr>
+<td>+ <code>:agent</code> image, no cloud-init</td>
+<td>11.4 s</td>
+<td>11.4 / 10.9 / 11.5 (after a first run of 12.1)</td>
+<td>0.6 s</td>
+</tr>
+<tr>
+<td>+ uncompressed disk image</td>
+<td>10.6 s</td>
+<td>10.6 / 10.6 / 10.8</td>
+<td>0.2 s</td>
+</tr>
+<tr>
+<td>+ containerd as its own service</td>
+<td>9.7 s</td>
+<td>9.8 / 9.7 / 9.4</td>
+<td>0.4 s</td>
+</tr>
+<tr>
+<td>(direct kernel boot, rejected)</td>
+<td>9.9 s</td>
+<td>10.2 / 9.9 / 9.7</td>
+<td>0.5 s</td>
+</tr>
+<tr>
+<td>+ no serial-console sidecar</td>
+<td><strong>8.5 s</strong></td>
+<td>8.8 / 8.5 / 8.5</td>
+<td>0.3 s</td>
+</tr>
 </tbody>
 </table></div>
-<p>Notice the last column. The spread that had collapsed to half a second was back to 4.7 seconds after the rebuild, and with three runs a change smaller than about five seconds could not be seen. The CAPK patch, which removed most of the run-to-run variation (its own A/B: 31.5 s spread upstream, 1.6 s patched), brought the spread back under two seconds. The 30 September steps used five runs each, still below the seven this appendix's own rules ask for on a noisy host. Their spreads, 0.6–1.4 s, are why they are reported anyway, and the flag stays on them.</p>
+<p>Notice the last column. The spread that had collapsed to half a second was back to 4.7 seconds after the rebuild, and with three runs a change smaller than about five seconds could not be seen. The CAPK patch, which removed most of the run-to-run variation (its own A/B: 31.5 s spread upstream, 1.6 s patched), brought the spread back under two seconds. The 30 September steps used five runs each, still below the seven this appendix's own rules ask for on a noisy host. Their spreads, 0.6–1.4 s, are why they are reported anyway, and the flag stays on them. The 21 October steps used three runs each on a host whose load rose during the session. The platform notes widen the result to 8.5–9.5 s for that reason, and so does this appendix. A second set of three, on 10 November with nothing changed since, gave 8.4–9.3 s and falls inside that range; it is reported next to the first set and not pooled with it, and the flag stays.</p>
 <h3 id="d2-the-instrument">D.2 The instrument</h3>
 <p><code>scripts/phase-timings.sh</code> attributes a build's wall clock to its phases, read-only and without logging in to the guests. Its sources, in its own words:</p>
 <ul>
-<li>Cluster API and CAPK object creation timestamps — the controller chain.</li>
-<li>VM instance phase transitions — scheduling to running.</li>
-<li>The launcher container's start time — disk unpack and hypervisor start.</li>
-<li>The guest serial console (<code>kubectl logs -c guest-console-log</code>) — kernel, initramfs, systemd, cloud-init, and k3s start.</li>
-<li>Node <code>Ready</code> transitions — the metric itself.</li>
-<li>A host-side probe loop — the API server's first TCP accept, and its first healthy answer.</li>
+<li>Cluster API and CAPK object creation timestamps: the controller chain.</li>
+<li>VM instance phase transitions: scheduling to running.</li>
+<li>The launcher container's start time: disk unpack and hypervisor start.</li>
+<li>The guest serial console (<code>kubectl logs -c guest-console-log</code>): kernel, initramfs, systemd, cloud-init, and k3s start.</li>
+<li>Node <code>Ready</code> transitions: the metric itself.</li>
+<li>A host-side probe loop: the API server's first TCP accept, and its first healthy answer.</li>
 </ul>
 <p>Guest console timestamps count seconds since boot, not time of day. The script anchors them to the wall clock using cloud-init's own log lines, which carry both: <em>"running 'init' at Wed, 09 Sep 2026 06:44:19 +0000. Up 6.81 seconds."</em> Subtract the uptime from the date, and every console line lands on the same clock as the Kubernetes objects.</p>
 <p><code>./scripts/phase-timings.sh --collect-only</code> rebuilds the table for whatever is running now, and changes nothing. <code>--runs N</code> deploys and measures <code>N</code> clean runs.</p>
@@ -1241,14 +1312,14 @@ td strong { color: var(--accent); font-weight: 600; }
 <li><strong>Record what you changed, and put it back.</strong> Every live experiment in this book ran with a restore step, and was checked afterwards.</li>
 </ol>
 <h3 id="d4-measuring-bring-up-by-name">D.4 Measuring bring-up by name</h3>
-<p>The repository's two original timing scripts, <code>time-to-ready.sh</code> and <code>phase-timings.sh</code>, still wait for a node <em>count</em>, which a ghost node can satisfy before the worker joins. The procedure below is now committed as <strong><code>scripts/time-to-ready-by-name.sh</code></strong> (<code>make time-to-ready-by-name</code>), which waits by name, ignores and <em>names</em> any node matching neither pattern, and fails loudly on a missing timestamp rather than reporting it as zero. The 33.7-second figure was measured this way, three times:</p>
+<p>The repository's two original timing scripts, <code>time-to-ready.sh</code> and <code>phase-timings.sh</code>, still wait for a node <em>count</em>, which a ghost node can satisfy before the worker joins. The procedure below is now committed as <code>scripts/time-to-ready-by-name.sh</code> (<code>make time-to-ready-by-name</code>), which waits by name, ignores and <em>names</em> any node matching neither pattern, and fails loudly on a missing timestamp rather than reporting it as zero. The 33.7-second figure was measured this way, three times:</p>
 <ol>
 <li>Delete the cluster, and wait until no virtual machine or VM instance named <code>target-cluster</code> remains.</li>
 <li>Seed the fixed certificate and token secrets (<code>scripts/seed-cluster-secrets.sh</code>).</li>
 <li>Start the clock, and apply <code>03-target-cluster/target-cluster-warm.yaml</code>.</li>
 <li>Every half-second, fetch the target kubeconfig if you don't have it yet, and list nodes with their <code>Ready</code> condition.</li>
 <li>Record, separately, the first moment a node whose name contains <code>-cp-</code> is <code>Ready</code>, and the first moment a node whose name contains <code>-workers-</code> is <code>Ready</code>.</li>
-<li>Cross-check both against each node's <code>Ready</code> <code>lastTransitionTime</code> from the API. <em>(The committed script does not do this step — it was performed by hand for the 17 September figures. Either do it by hand, or treat the polled values as the measurement, which is what Chapter 17's drill does.)</em></li>
+<li>Cross-check both against each node's <code>Ready</code> <code>lastTransitionTime</code> from the API. <em>(The committed script does not do this step; it was performed by hand for the 17 September figures. Either do it by hand, or treat the polled values as the measurement, which is what Chapter 17's drill does.)</em></li>
 <li>Afterwards, refresh the agents' copy of the target credentials (<code>06-sympozium/refresh-target-kubeconfig.sh</code>).</li>
 </ol>
 <p>Run it directly:</p>
@@ -1256,7 +1327,7 @@ td strong { color: var(--accent); font-weight: 600; }
 </code></pre>
 <p>(The script previously required the manifest positionally before <code>--runs</code>, so that invocation failed with <code>manifest not found: --runs</code>. Fixed 19 September; either argument order now works.)</p>
 <h3 id="d5-the-recovery-drill">D.5 The recovery drill</h3>
-<p>Chapter 17's cycle — destroy, rebuild, deploy, serve — measured on 19 September 2026, N=5 after one discarded rehearsal, with the boundary table committed to <code>measurements/README.md</code> <strong>before the first measured run</strong>. Raw data: <code>measurements/ch17-recovery-drill-20260919-163611.tsv</code>; script: <code>measurements/ch-recovery-drill.sh</code>.</p>
+<p>Chapter 17's cycle (destroy, rebuild, deploy, serve) measured on 19 September 2026, N=5 after one discarded rehearsal, with the boundary table committed to <code>measurements/README.md</code> before the first measured run. Raw data: <code>measurements/ch17-recovery-drill-20260919-163611.tsv</code>; script: <code>measurements/ch-recovery-drill.sh</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1341,7 +1412,7 @@ td strong { color: var(--accent); font-weight: 600; }
 </tbody>
 </table></div>
 <p>One pre-registered expectation failed: teardown was predicted unchanged at about 45 s and came in at 40.02 s. The cause was not investigated.</p>
-<p>Pre-flight gates abort rather than adjust: the <code>:warm</code> image must already be cached (recording its image ID, not just its tag), <code>supportContainerResources</code> must be present at <code>cpu: "1"</code>, and no warm-pool controller may be running. The workload is <code>rancher/mirrored-library-busybox</code>, baked into the golden image — every run recorded zero <code>Pulling</code> events, so nothing was fetched from the internet inside the clock.</p>
+<p>Pre-flight gates abort rather than adjust: the <code>:warm</code> image must already be cached (recording its image ID, not just its tag), <code>supportContainerResources</code> must be present at <code>cpu: "1"</code>, and no warm-pool controller may be running. The workload is <code>rancher/mirrored-library-busybox</code>, baked into the golden image; every run recorded zero <code>Pulling</code> events, so nothing was fetched from the internet inside the clock.</p>
 <h3 id="d6-the-parallel-metering-run">D.6 The parallel-metering run</h3>
 <p>Chapter 20's cost comparison was measured on 18 September 2026 with <code>measurements/ch19-meter.sh</code>: an <code>nginx</code> deployment on the target cluster, sampled every 20 seconds for ten minutes, recording the host container's CPU and memory, the GPU's power draw, the target control plane's CPU and memory, and one HTTP probe of the workload per sample. All 30 samples returned <code>200</code>.</p>
 <p>The raw samples are kept at <code>measurements/ch19-parallel-metering-20260918.tsv</code>, and <code>measurements/README.md</code> holds the full assumptions table and the dated price sources. Two things could not be measured on this host and are therefore assumptions, not figures: whole-host power (<code>/sys/class/powercap/intel-rapl:0/energy_uj</code> is root-only on this kernel, and the battery reads zero on AC) and the hardware's purchase price.</p>
@@ -1370,7 +1441,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>02</td>
 <td><code>agentrun</code></td>
 <td>A one-shot task as a Kubernetes object</td>
-<td>✅ works — needs explicit <code>agentId</code>, <code>model</code>, <code>sessionKey</code>, <code>skills</code></td>
+<td>✅ works: needs explicit <code>agentId</code>, <code>model</code>, <code>sessionKey</code>, <code>skills</code></td>
 <td>Re-run; required fields confirmed by a server dry run (Chapter 13)</td>
 </tr>
 <tr>
@@ -1398,7 +1469,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>06</td>
 <td><code>ensemble</code></td>
 <td>Agents handing work to each other</td>
-<td>✅ works — <code>spec.enabled: true</code> required</td>
+<td>✅ works: <code>spec.enabled: true</code> required</td>
 <td>Re-run end to end and cleaned up (Chapter 16)</td>
 </tr>
 <tr>
@@ -1412,7 +1483,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>08</td>
 <td><code>capstone</code></td>
 <td>A real task under policy</td>
-<td>✅ works, partially — an RBAC gap surfaces</td>
+<td>✅ works, partially: an RBAC gap surfaces</td>
 <td>Not re-checked</td>
 </tr>
 <tr>
@@ -1426,7 +1497,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <td>10</td>
 <td><code>sre-triage</code></td>
 <td>A scored diagnosis of a broken workload</td>
-<td>✅ works — 3/3 root-caused an ImagePullBackOff</td>
+<td>✅ works: 3/3 root-caused an ImagePullBackOff</td>
 <td>Not re-run (Chapter 15)</td>
 </tr>
 </tbody>
@@ -1434,51 +1505,51 @@ td strong { color: var(--accent); font-weight: 600; }
 <p>Two statements in the labs index are now out of date. It describes <code>SympoziumInstance</code> objects in the agent manifests, and that resource type no longer ships with the chart. And its conventions describe <em>"observed 0.10.38 behavior"</em>, three upgrades ago.</p>
 <h2 id="appendix-f-a-glossary-for-the-boardroom">Appendix F — A glossary for the boardroom</h2>
 <ul>
-<li><strong>Agent</strong> (Sympozium) — an AI assistant declared as a Kubernetes object: its model, its tools, its policy, and its briefing, all in one reviewable file.</li>
-<li><strong>AgentRun</strong> — one piece of work given to an agent, recorded as an object with its result, its token usage and its duration.</li>
-<li><strong>Agentic control plane</strong> — software that lets AI agents observe and operate infrastructure through the same permissions, policies and audit trail as people.</li>
-<li><strong>Air-gapped</strong> — able to run with no connection to the internet.</li>
-<li><strong>Ambient mesh</strong> — Istio's service-mesh design with no proxy inside each application; a shared component on each machine handles encryption and identity.</li>
-<li><strong>CAPK</strong> — the Cluster API provider for KubeVirt: the plug-in that lets the cluster factory build machines as virtual machines.</li>
-<li><strong>CDI</strong> (Containerized Data Importer) — the KubeVirt companion that imports and prepares virtual-machine disk images.</li>
-<li><strong>Cluster API (CAPI)</strong> — open-source software that uses one Kubernetes cluster to build and maintain others from written declarations.</li>
-<li><strong>Container</strong> — a packaged application with everything it needs to run, lighter than a virtual machine because it shares the host's operating system.</li>
-<li><strong>Control plane</strong> — the part of a Kubernetes cluster that decides what should run where; the cluster's brain.</li>
-<li><strong>Declaration and reconciliation</strong> — writing down what should exist, and software continuously making reality match it.</li>
-<li><strong>Depreciation</strong> — spreading the cost of hardware over its useful life; the landlords themselves disagree on whether a server lasts five years or six.</li>
-<li><strong>East-west gateway</strong> — the door one cluster's mesh uses to reach another's, carrying encrypted, identity-bearing traffic between them.</li>
-<li><strong>Egress</strong> — traffic leaving a system; also the fee some providers charge for data leaving them.</li>
-<li><strong>Front door</strong> — in on-demand mode, the address users and agents are given instead of the cluster's own. It passes traffic through when the cluster is up, builds the cluster when it is not, and counts what passes through as use.</li>
-<li><strong>Gateway API</strong> — the Kubernetes standard for declaring how traffic enters and moves between services, with ownership split between platform and application teams.</li>
-<li><strong>Golden image</strong> — a pre-built machine image with everything a cluster node needs baked in, so nothing is downloaded at boot.</li>
-<li><strong>Istio</strong> — the open-source service mesh this platform uses.</li>
-<li><strong>k3s</strong> — a small, single-binary distribution of Kubernetes.</li>
-<li><strong>Kind</strong> — "Kubernetes in Docker": complete Kubernetes clusters running as containers on one machine; used here as the workstation's data centre.</li>
-<li><strong>KubeVirt</strong> — open-source software that runs virtual machines as Kubernetes objects, beside containers.</li>
-<li><strong>Kubernetes</strong> — the open-source system that runs and manages containers across many machines.</li>
-<li><strong>Local-LLM-first</strong> — the rule that AI models run on hardware the organization controls, with hosted models used only where explicitly allowed.</li>
-<li><strong>Management cluster / workload cluster</strong> — the factory, and the clusters it builds.</li>
-<li><strong>MetalLB</strong> — software that gives Kubernetes Services real network addresses on ordinary networks.</li>
-<li><strong>mTLS</strong> (mutual TLS) — encryption in which <em>both</em> sides prove their identity, not just the server.</li>
-<li><strong>NetworkPolicy</strong> — a Kubernetes rule stating which workloads may talk to which, enforced by the network layer.</li>
-<li><strong>Ollama</strong> — the open-source server that runs AI models on the platform's own GPU.</li>
-<li><strong>On-demand mode</strong> — the platform's default since 13 October: no cluster exists while nobody uses it, the first access builds one, and an hour without use deletes it. The opposite trade to a warm standby.</li>
-<li><strong>Repatriation</strong> — moving workloads from a rented cloud back onto infrastructure the organization owns.</li>
-<li><strong>ServiceEntry</strong> — an Istio record that tells the mesh about a service outside it; the "before" picture of cross-cluster discovery.</li>
-<li><strong>SkillPack</strong> — a bundle of tools an agent may use, with the permissions those tools need.</li>
-<li><strong>Sovereign cloud</strong> — infrastructure whose data, technology and operations stay under the control of the organization and the jurisdiction it chooses.</li>
-<li><strong>SPIFFE identity</strong> — a standard, cryptographically verifiable name for a workload, such as <code>spiffe://cluster.local/ns/demo-apps/sa/trusted</code>.</li>
-<li><strong>Switching charges</strong> — fees for moving to another provider; banned in the EU from 12 January 2027 under the Data Act.</li>
-<li><strong>Token</strong> — the unit AI models read and write — roughly a short word — and the unit most AI is metered and billed in.</li>
-<li><strong>Total cost of ownership (TCO)</strong> — the full cost of an option over its life: purchase, operation, people, and exit.</li>
-<li><strong>Waypoint</strong> — an optional proxy that adds request-level rules (paths, methods, identities) to an ambient mesh, one per namespace.</li>
-<li><strong>Warm standby</strong> — a pre-built spare kept running so it can be handed over instantly; fast, but it holds capacity idle.</li>
-<li><strong>ztunnel</strong> — the ambient mesh's per-machine component: it encrypts traffic and carries identities, but sees connections, not individual requests.</li>
+<li><strong>Agent</strong> (Sympozium): an AI assistant declared as a Kubernetes object: its model, its tools, its policy, and its briefing, all in one reviewable file.</li>
+<li><strong>AgentRun</strong>: one piece of work given to an agent, recorded as an object with its result, its token usage and its duration.</li>
+<li><strong>Agentic control plane</strong>: software that lets AI agents observe and operate infrastructure through the same permissions, policies and audit trail as people.</li>
+<li><strong>Air-gapped</strong>: able to run with no connection to the internet.</li>
+<li><strong>Ambient mesh</strong>: Istio's service-mesh design with no proxy inside each application; a shared component on each machine handles encryption and identity.</li>
+<li><strong>CAPK</strong>: the Cluster API provider for KubeVirt: the plug-in that lets the cluster factory build machines as virtual machines.</li>
+<li><strong>CDI</strong> (Containerized Data Importer): the KubeVirt companion that imports and prepares virtual-machine disk images.</li>
+<li><strong>Cluster API (CAPI)</strong>: open-source software that uses one Kubernetes cluster to build and maintain others from written declarations.</li>
+<li><strong>Container</strong>: a packaged application with everything it needs to run, lighter than a virtual machine because it shares the host's operating system.</li>
+<li><strong>Control plane</strong>: the part of a Kubernetes cluster that decides what should run where; the cluster's brain.</li>
+<li><strong>Declaration and reconciliation</strong>: writing down what should exist, and software continuously making reality match it.</li>
+<li><strong>Depreciation</strong>: spreading the cost of hardware over its useful life; the landlords themselves disagree on whether a server lasts five years or six.</li>
+<li><strong>East-west gateway</strong>: the door one cluster's mesh uses to reach another's, carrying encrypted, identity-bearing traffic between them.</li>
+<li><strong>Egress</strong>: traffic leaving a system; also the fee some providers charge for data leaving them.</li>
+<li><strong>Front door</strong>: in on-demand mode, the address users and agents are given instead of the cluster's own. It passes traffic through when the cluster is up, builds the cluster when it is not, and counts what passes through as use.</li>
+<li><strong>Gateway API</strong>: the Kubernetes standard for declaring how traffic enters and moves between services, with ownership split between platform and application teams.</li>
+<li><strong>Golden image</strong>: a pre-built machine image with everything a cluster node needs baked in, so nothing is downloaded at boot.</li>
+<li><strong>Istio</strong>: the open-source service mesh this platform uses.</li>
+<li><strong>k3s</strong>: a small, single-binary distribution of Kubernetes.</li>
+<li><strong>Kind</strong>: "Kubernetes in Docker": complete Kubernetes clusters running as containers on one machine; used here as the workstation's data centre.</li>
+<li><strong>KubeVirt</strong>: open-source software that runs virtual machines as Kubernetes objects, beside containers.</li>
+<li><strong>Kubernetes</strong>: the open-source system that runs and manages containers across many machines.</li>
+<li><strong>Local-LLM-first</strong>: the rule that AI models run on hardware the organization controls, with hosted models used only where explicitly allowed.</li>
+<li><strong>Management cluster / workload cluster</strong>: the factory, and the clusters it builds.</li>
+<li><strong>MetalLB</strong>: software that gives Kubernetes Services real network addresses on ordinary networks.</li>
+<li><strong>mTLS</strong> (mutual TLS): encryption in which <em>both</em> sides prove their identity, not just the server.</li>
+<li><strong>NetworkPolicy</strong>: a Kubernetes rule stating which workloads may talk to which, enforced by the network layer.</li>
+<li><strong>Ollama</strong>: the open-source server that runs AI models on the platform's own GPU.</li>
+<li><strong>On-demand mode</strong>: the platform's default since 13 October: no cluster exists while nobody uses it, the first access builds one, and an hour without use deletes it. The opposite trade to a warm standby.</li>
+<li><strong>Repatriation</strong>: moving workloads from a rented cloud back onto infrastructure the organization owns.</li>
+<li><strong>ServiceEntry</strong>: an Istio record that tells the mesh about a service outside it; the "before" picture of cross-cluster discovery.</li>
+<li><strong>SkillPack</strong>: a bundle of tools an agent may use, with the permissions those tools need.</li>
+<li><strong>Sovereign cloud</strong>: infrastructure whose data, technology and operations stay under the control of the organization and the jurisdiction it chooses.</li>
+<li><strong>SPIFFE identity</strong>: a standard, cryptographically verifiable name for a workload, such as <code>spiffe://cluster.local/ns/demo-apps/sa/trusted</code>.</li>
+<li><strong>Switching charges</strong>: fees for moving to another provider; banned in the EU from 12 January 2027 under the Data Act.</li>
+<li><strong>Token</strong>: the unit AI models read and write (roughly a short word) and the unit most AI is metered and billed in.</li>
+<li><strong>Total cost of ownership (TCO)</strong>: the full cost of an option over its life: purchase, operation, people, and exit.</li>
+<li><strong>Waypoint</strong>: an optional proxy that adds request-level rules (paths, methods, identities) to an ambient mesh, one per namespace.</li>
+<li><strong>Warm standby</strong>: a pre-built spare kept running so it can be handed over instantly; fast, but it holds capacity idle.</li>
+<li><strong>ztunnel</strong>: the ambient mesh's per-machine component: it encrypts traffic and carries identities, but sees connections, not individual requests.</li>
 </ul>
 <h2 id="appendix-g-key-files-quoted">Appendix G — Key files, quoted</h2>
 <p><em>Read from the companion repository on 18 September 2026, branch <code>upgrade/k8s-1.37-istio-1.31-sympozium-0.10.75</code>.</em></p>
-<p>The chapters' <strong>Open the repo</strong> blocks point at files in the companion repository. Readers who do not have it should not have to take the book's word for what those files say, so the load-bearing ones are reproduced here, verbatim, each captioned with its path.</p>
-<p>Two conventions. Where a file is long, an excerpt is shown and the elision is marked <code># …</code>; nothing inside a quoted block is paraphrased or tidied. And where an SSH public key appears in a committed manifest, it is elided as <code>[public key elided]</code> — the key is real, and it is in the repository, but it is the author's and not the reader's business.</p>
+<p>The chapters' Open the repo blocks point at files in the companion repository. Readers who do not have it should not have to take the book's word for what those files say, so the load-bearing ones are reproduced here, verbatim, each captioned with its path.</p>
+<p>Two conventions. Where a file is long, an excerpt is shown and the elision is marked <code># …</code>; nothing inside a quoted block is paraphrased or tidied. And where an SSH public key appears in a committed manifest, it is elided as <code>[public key elided]</code>; the key is real, and it is in the repository, but it is the author's and not the reader's business.</p>
 <h3 id="g1-the-warm-cluster-manifest-seven-objects">G.1 The warm cluster manifest — seven objects</h3>
 <p>Chapter 5 describes a cluster as a written declaration; this is that declaration. Seven objects, applied together, produce two virtual machines running a Kubernetes cluster. Chapters 7, 8 and 9 all measure this file. It is quoted as it stood on 17 September. On 23 September the worker's bootstrap gained a readiness gate and VM routes and lost the line discussed below (Chapter 8). The current file is in the repository.</p>
 <pre><code class="language-yaml"># 03-target-cluster/target-cluster-warm.yaml (excerpt — header comment)
@@ -1618,7 +1689,7 @@ spec:
                     image: 172.18.0.2:5000/ubuntu-noble-k3s:warm
                   name: systemdisk
 </code></pre>
-<p>And the worker's static bootstrap — the object that lets the worker boot beside the control plane rather than behind it (Chapter 8):</p>
+<p>And the worker's static bootstrap, the object that lets the worker boot beside the control plane rather than behind it (Chapter 8):</p>
 <pre><code class="language-yaml"># 03-target-cluster/target-cluster-warm.yaml (excerpt — object 5 of 7)
 # Static worker bootstrap (identical to target-cluster-parallel.yaml). Embeds the
 # fixed WARM token so the agent can join the moment the CP API answers. The k3s
@@ -1679,7 +1750,7 @@ metadata:
       # run-to-run spread 6.1s -&gt; 1.6s. Must run after KThrees writes config.yaml.
       - &quot;echo 'advertise-address: 172.18.255.215' &gt;&gt; /etc/rancher/k3s/config.yaml&quot;
 </code></pre>
-<p>The same file also carries the ghost node of Chapter 7 — the leftover <code>Node</code> object baked into the image, and the asynchronous cleanup whose lateness let a stopwatch stop early:</p>
+<p>The same file also carries the ghost node of Chapter 7, the leftover <code>Node</code> object baked into the image, and the asynchronous cleanup whose lateness let a stopwatch stop early:</p>
 <pre><code class="language-yaml"># 03-target-cluster/target-cluster-warm.yaml (excerpt — KThreesControlPlane.postK3sCommands)
     postK3sCommands:
       # Reap the bake VM's leftover Node object (carried in the warm SQLite
@@ -1687,7 +1758,7 @@ metadata:
       - systemd-run --unit=warm-ghost-node-cleanup --no-block /bin/bash -c 'for i in $(seq 1 60); do /usr/local/bin/k3s kubectl delete node ubuntu-bake-vm-warm --ignore-not-found &amp;&amp; break; sleep 2; done'
 </code></pre>
 <h3 id="g3-supportcontainerresources-the-second-one-line-fix">G.3 <code>supportContainerResources</code> — the second one-line fix</h3>
-<p>Chapter 8's second fix, worth 8.2 seconds on every cluster build, and the one that is cluster state rather than repository state — which is why Chapter 19 found it missing after the rebuild.</p>
+<p>Chapter 8's second fix, worth 8.2 seconds on every cluster build, and the one that is cluster state rather than repository state, which is why Chapter 19 found it missing after the rebuild.</p>
 <pre><code class="language-bash"># scripts/configure-kubevirt-perf.sh (excerpt)
 {&quot;spec&quot;:{&quot;configuration&quot;:{&quot;supportContainerResources&quot;:[
   {&quot;type&quot;:&quot;container-disk&quot;,
@@ -1697,7 +1768,7 @@ metadata:
 ]}}}
 </code></pre>
 <h3 id="g4-two-ways-to-count-a-failover">G.4 Two ways to count a failover</h3>
-<p>Chapter 11's sharpest finding is a comparison, so both sides belong here. First, the demonstration script — which counts any non-empty response body as a success, and therefore prints <code>success=20 failed=0</code> when both clusters are down:</p>
+<p>Chapter 11's sharpest finding is a comparison, so both sides belong here. First, the demonstration script, which counts any non-empty response body as a success, and therefore prints <code>success=20 failed=0</code> when both clusters are down:</p>
 <pre><code class="language-bash"># 07-istio-advanced/act3-multicluster/run.sh (excerpt)
 call() { $K1 exec -n &quot;$NS_APPS&quot; deploy/client-trusted -c curl -- \
          curl -s --max-time 10 http://echo/ 2&gt;/dev/null || true; }
@@ -1714,7 +1785,7 @@ else
   fail &quot;Failover incomplete: ${failc}/20 requests failed&quot;
 fi
 </code></pre>
-<p>And the web console, checking the same thing correctly — on the status code:</p>
+<p>And the web console, checking the same thing correctly, on the status code:</p>
 <pre><code class="language-go">// ui/backend/handlers/cross_cluster.go (excerpt)
     ok := func(p ProbeResult) bool { return p.StatusCode &gt;= 200 &amp;&amp; p.StatusCode &lt; 300 }
 
@@ -1769,7 +1840,7 @@ spec:
       protocol: TCP
 </code></pre>
 <h3 id="g6-an-agent-as-a-kubernetes-object">G.6 An agent as a Kubernetes object</h3>
-<p>Chapter 13's central claim is that an agent is an object like any other. This is one, whole — model, endpoint, tools, policy, and the briefing it is given.</p>
+<p>Chapter 13's central claim is that an agent is an object like any other. This is one, whole: model, endpoint, tools, policy, and the briefing it is given.</p>
 <pre><code class="language-yaml"># 06-sympozium/cluster2-agent.yaml (excerpt — the Agent object)
 apiVersion: sympozium.ai/v1alpha1
 kind: Agent
@@ -1806,7 +1877,7 @@ spec:
       - cluster1: a SEPARATE Kind cluster (Istio ambient mesh, httpbin/sleep). You have NO kubectl access to it from here.
       Always use full resource names (virtualmachines, virtualmachineinstances, clusters, machines). Read-only unless the user explicitly approves a change.
 </code></pre>
-<p>Read that briefing against Chapter 19. It describes <code>cluster1</code> as running <code>httpbin/sleep</code> — which was true before the September rebuild and is not true now. The agent is told a fact about its own environment that has expired, and nothing in the platform notices.</p>
+<p>Read that briefing against Chapter 19. It describes <code>cluster1</code> as running <code>httpbin/sleep</code>, which was true before the September rebuild and is not true now. The agent is told a fact about its own environment that has expired, and nothing in the platform notices.</p>
 <h3 id="g7-the-documented-knob-that-controlled-nothing">G.7 The documented knob that controlled nothing</h3>
 <p>Chapter 19's most quotable find. The outer variable, with the warning added after the discovery:</p>
 <pre><code class="language-bash"># bake-common.sh (excerpt — header comment)
@@ -1823,7 +1894,7 @@ spec:
 
 K3S_VERSION=&quot;${K3S_VERSION:-v1.37.0+k3s1}&quot;
 </code></pre>
-<p>And the literal that actually reaches the machine, a hundred lines below it. The <code>&lt;&lt; 'CLOUDINIT'</code> — note the quotes — is what makes the block above inert: a quoted heredoc expands nothing.</p>
+<p>And the literal that actually reaches the machine, a hundred lines below it. The <code>&lt;&lt; 'CLOUDINIT'</code> (note the quotes) is what makes the block above inert: a quoted heredoc expands nothing.</p>
 <pre><code class="language-bash"># bake-common.sh (excerpt — the embedded cloud-init content)
   cat &lt;&lt; 'CLOUDINIT'
   # …
@@ -1839,7 +1910,7 @@ K3S_VERSION=&quot;${K3S_VERSION:-v1.37.0+k3s1}&quot;
 </code></pre>
 <p>Two assignments of one name, in one file, a hundred lines apart. Setting the documented one changes nothing at all.</p>
 <h3 id="g8-the-dead-image-and-the-patch-that-survives-a-rebuild">G.8 The dead image, and the patch that survives a rebuild</h3>
-<p>Chapter 19's first real obstacle, and the fix that now runs automatically — quoted with its comment, because the comment records the uncertainty honestly rather than claiming a clean diagnosis.</p>
+<p>Chapter 19's first real obstacle, and the fix that now runs automatically, quoted with its comment, because the comment records the uncertainty rather than claiming a clean diagnosis.</p>
 <pre><code class="language-bash"># 02-capi-init/init-management-cluster.sh (excerpt)
 # ship their kube-rbac-proxy sidecar as `gcr.io/kubebuilder/kube-rbac-proxy:v0.16.0`,
 # a reference that no longer resolves (ImagePullBackOff, &quot;not found&quot;) --
@@ -1882,7 +1953,7 @@ export EXP_RECONCILER_RATE_LIMITING=false
 <h2 id="appendix-h-sources">Appendix H — Sources</h2>
 <p>The book draws on three kinds of source, and they are not equally checkable. This appendix says which is which.</p>
 <h3 id="h1-the-companion-repository">H.1 The companion repository</h3>
-<p>The <strong>Build log</strong> sections come from the platform repository, <code>sovereign_cloud</code>. It is the only source a reader can run. Every build-log claim names the file or command behind it in that chapter's <strong>Open the repo</strong> block, and the load-bearing files are quoted in Appendix G.</p>
+<p>The Build log sections come from the platform repository, <code>sovereign_cloud</code>. It is the only source a reader can run. Every build-log claim names the file or command behind it in that chapter's Open the repo block, and the load-bearing files are quoted in Appendix G.</p>
 <p>One caveat, recorded in Chapter 19's draft notes: most of the material this book cites lives on the working branch <code>upgrade/k8s-1.37-istio-1.31-sympozium-0.10.75</code>, not on <code>main</code>. A reader who clones the default branch will not find much of it.</p>
 <h3 id="h2-briefing-material-not-public-not-in-the-repository">H.2 Briefing material (not public, not in the repository)</h3>
 <p>Four items are the author's own briefing material. They are described here rather than linked, because no path or URL would resolve for a reader. Where the book quotes them, it quotes them verbatim and says so.</p>
@@ -1900,7 +1971,7 @@ export EXP_RECONCILER_RATE_LIMITING=false
 </tr>
 <tr>
 <td><strong>The sovereign-cloud flyer</strong></td>
-<td>A one-page campaign flyer, version 2, unbranded — six promises and a <em>"Save $Millions — Creating a Cloud Owning Culture"</em> band. The epilogue reads it claim by claim. A separate version of the same flyer carries a real company's branding; the book does not quote that one, and does not name the company.</td>
+<td>A one-page campaign flyer, version 2, unbranded: six promises and a <em>"Save $Millions — Creating a Cloud Owning Culture"</em> band. The epilogue reads it claim by claim. A separate version of the same flyer carries a real company's branding; the book does not quote that one, and does not name the company.</td>
 </tr>
 <tr>
 <td><strong>The recorded factory demonstration</strong></td>
@@ -1912,10 +1983,10 @@ export EXP_RECONCILER_RATE_LIMITING=false
 </tr>
 </tbody>
 </table></div>
-<p>The cross-cluster mind map in Chapter 10 was previously cited from this material as well. It is in the repository, at <code>05-istio/cross-cluster-mindmap.html</code>, and the book now cites it there. The briefing copy is byte-identical, which is exactly Chapter 10's point: a diagram duplicated into two places goes stale in both.</p>
+<p>The cross-cluster mind map in Chapter 10 was previously cited from this material as well. It is in the repository, at <code>05-istio/cross-cluster-mindmap.html</code>, and the book now cites it there. The briefing copy is byte-identical, which is Chapter 10's point: a diagram duplicated into two places goes stale in both.</p>
 <h3 id="h3-the-public-record">H.3 The public record</h3>
 <p><strong>Public record</strong> sections cite published, checkable sources: the Andreessen Horowitz cloud-cost paper (2021), Dropbox's 2018 IPO filing, 37signals' published cloud-exit accounts, Gartner's public-cloud spending forecast, Flexera's annual cloud reports, the EU Data Act, the AT&amp;T/Broadcom litigation coverage, Grand View Research's sovereign-cloud market sizing, and the hyperscalers' own server-depreciation disclosures. Each is named where it is used, with its date.</p>
-<p>Their verification status, as re-checked on <strong>18 September 2026</strong>:</p>
+<p>Their verification status, as re-checked on 18 September 2026:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1926,11 +1997,11 @@ export EXP_RECONCILER_RATE_LIMITING=false
 <tbody>
 <tr>
 <td>Andreessen Horowitz, <em>The Cost of Cloud, a Trillion-Dollar Paradox</em></td>
-<td><strong>Verified against the article itself</strong> — date (27 May 2021), authors, the 50%-of-cost-of-revenue benchmark, the one-third-to-one-half repatriation figure, and the $100B / &gt;$500B market-value estimates all confirmed as quoted</td>
+<td><strong>Verified against the article itself</strong>: date (27 May 2021), authors, the 50%-of-cost-of-revenue benchmark, the one-third-to-one-half repatriation figure, and the $100B / &gt;$500B market-value estimates all confirmed as quoted</td>
 </tr>
 <tr>
 <td>37signals, <em>Our cloud exit savings will now top ten million over five years</em></td>
-<td><strong>Verified against the post itself</strong> — date (17 October 2024), $3.2M/year run rate, $1.3M, about $700,000 of servers, "well over ten million dollars over five years", and the "no hidden dragons" sentence all confirmed as quoted</td>
+<td><strong>Verified against the post itself</strong>: date (17 October 2024), $3.2M/year run rate, $1.3M, about $700,000 of servers, "well over ten million dollars over five years", and the "no hidden dragons" sentence all confirmed as quoted</td>
 </tr>
 <tr>
 <td>EU Data Act, Regulation (EU) 2023/2854</td>
@@ -1938,31 +2009,31 @@ export EXP_RECONCILER_RATE_LIMITING=false
 </tr>
 <tr>
 <td>Gartner, worldwide public cloud end-user spending forecast for 2025</td>
-<td><strong>Not verified</strong> — the press release returns HTTP 403 to direct retrieval. The $723.4B figure comes from the citation as previously recorded. Confirm before publication</td>
+<td><strong>Not verified</strong>: the press release returns HTTP 403 to direct retrieval. The $723.4B figure comes from the citation as previously recorded. Confirm before publication</td>
 </tr>
 <tr>
 <td>Dropbox 2018 IPO filing ($74.6M Infrastructure Optimization saving)</td>
-<td><strong>Not re-verified</strong> — currently cited via secondary coverage. Cite the S-1 directly</td>
+<td><strong>Not re-verified</strong>: currently cited via secondary coverage. Cite the S-1 directly</td>
 </tr>
 <tr>
 <td>Flexera annual cloud reports (29% waste, 85%)</td>
-<td><strong>Not re-verified this pass</strong> — URLs recorded in the prologue's draft notes</td>
+<td><strong>Not re-verified this pass</strong>: URLs recorded in the prologue's draft notes</td>
 </tr>
 <tr>
 <td>AT&amp;T / Broadcom litigation and settlement</td>
-<td><strong>Not re-verified</strong> — trade-press coverage only. Cite the court filing if possible</td>
+<td><strong>Not re-verified</strong>: trade-press coverage only. Cite the court filing if possible</td>
 </tr>
 <tr>
 <td>Grand View Research, sovereign-cloud market sizing</td>
-<td><strong>Not verified</strong> — the report page returned HTTP 403 when attempted; figures come from a search-result summary</td>
+<td><strong>Not verified</strong>: the report page returned HTTP 403 when attempted; figures come from a search-result summary</td>
 </tr>
 <tr>
 <td>Hyperscaler server-depreciation disclosures (Microsoft FY2022, Alphabet 2023, Amazon Feb 2025)</td>
-<td><strong>Not verified</strong> — secondary coverage summarising filings. Cite the 10-K/10-Q text</td>
+<td><strong>Not verified</strong>: secondary coverage summarising filings. Cite the 10-K/10-Q text</td>
 </tr>
 <tr>
 <td>GDPR, Schrems II, CLOUD Act, India DPDP Act</td>
-<td><strong>Not verified</strong> — stated from general knowledge. Have counsel review (Chapter 3)</td>
+<td><strong>Not verified</strong>: stated from general knowledge. Have counsel review (Chapter 3)</td>
 </tr>
 </tbody>
 </table></div>

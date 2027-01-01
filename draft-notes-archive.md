@@ -24,7 +24,7 @@ list for publication.
 - **Timeline.** The prologue is September 2025, so the epilogue ("twelve months later") lands in September 2026, the book's present. This is consistent with Chapter 5 (pilot funded in February 2026) and the repository's first commit (11 February 2026).
 - **Hardware** was read on 17 September (`lscpu`, `free -g`, `nvidia-smi`); it matches Chapter 16.
 - **Flyers.** One of the three flyers in the author's briefing material carries a real company's branding. The book quotes only the unbranded one, and Appendix H describes it without naming the folder it came from.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 01-the-great-cloud-roi-myth
@@ -38,7 +38,7 @@ list for publication.
 - **"The price of an hour of computing didn't go up much"** is Anita's claim, in fiction. It was not verified, and it should stay in the character's voice unless it is sourced.
 - **The standby's cost** (8 cores, 14 GiB) is from Chapter 9. **Resolved 18 September** — the claim time was re-measured (was 194 ms in June, unmeasured since; now 467 ms median, three runs); this chapter's figure is updated.
 - **The Meridian scenes are fiction.** No Meridian figure is quantified.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 02-the-landlord-problem
@@ -48,7 +48,7 @@ list for publication.
 - **Managed Kubernetes wording.** The deck names AKS. The chapter deliberately generalizes ("the supplier chooses which settings"). Do not claim any specific managed service cannot set any specific flag without checking current documentation.
 - **The moving-tag crash** ("~5,680 restarts") is recorded in `CLAUDE.md`; the chapter says "thousands" to avoid citing a figure it did not re-measure.
 - **Meridian's letters are fiction,** modelled on public events. Keep the virtualization supplier unnamed in Meridian scenes.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 03-the-sovereign-imperative
@@ -60,7 +60,7 @@ list for publication.
 - **"Fourteen models"** is the host's `ollama list` on 17 September (Chapter 12).
 - **Model sizes.** Ollama reports `llama3.2` at 3.2B parameters and `qwen2.5:7b` at 7.6B (both Q4_K_M), read with `/api/show` on 17 September. The chapter rounds them to 3 and 7 billion. The confabulation is llama3.2's (Chapter 15); the refusal failure and the 3-of-3 triage are qwen2.5:7b's (Chapters 14 and 15).
 - **Meridian's tender is fiction.** Section eleven's wording is invented, but modelled on real public-sector requirements. Do not quote it as a real tender.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 04-kubernetes-that-runs-kubernetes
@@ -74,7 +74,7 @@ list for publication.
 - **The README diagram** shows `mc-demo`, the `sample` namespace, VM addresses 10.244.0.60/.61 and the `.216` proxy. Redraw it for the book's figure 4.1 rather than reproducing it.
 - **Figures.** 4.1: management cluster → declaration → workload cluster on VMs. 4.2: the deck's spectrum, relabelled neutrally. 4.3: the two gauges side by side — `Available=False` here and `Ready` in Chapter 5.
 - **The Meridian board scene is fiction.** It sets up Chapter 5's "demo that won the pilot its funding in February".
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 05-the-first-cluster
@@ -87,7 +87,7 @@ list for publication.
 - **Object count.** "About eighteen" counts, on 17 September: 1 KThreesConfig, 1 MachineSet, 2 Machines, 2 KubevirtMachines, 2 VirtualMachines, 2 VMIs, 2 launcher pods, 1 Service, and 5 Secrets (control-plane bootstrap data and its user data, worker user data, kubeconfig, SSH keys).
 - **Meridian scene** is fiction; the demo output it shows is real, from 17 September.
 - **Figures.** 5.1: the ownership chain, with the missing link drawn dashed. 5.2: the six layers as nested boxes.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 06-ten-minutes-becomes-two
@@ -100,7 +100,7 @@ list for publication.
 - **Pull policy.** No manifest sets `imagePullPolicy`; the June notes say the `:latest` containerDisk is pulled on every start. That follows Kubernetes' usual default for `:latest` tags, but was not re-verified for KubeVirt containerDisks here.
 - **The Meridian regulator's questionnaire** is fiction. The answer to it — nothing downloaded at boot, one bake per image — is the platform's real design.
 - **Figures.** 6.1: the pipeline — base image → bake VM → baked volume → `qcow2` → container image → registry → node cache → VM. 6.2: the alias — three containers on one network, and the translation file that makes one address mean another.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 07-thirty-six-percent-before-the-kernel
@@ -111,12 +111,12 @@ list for publication.
 - **Cannot be re-checked:** the 9 September runs (artifacts not kept) and June's 48.520 s from `time-to-ready.sh`, which may have included the ghost. The ghost cleanup dates from 23 June.
 - **Chapter 8 repeats the 9 September phase table.** Now that this chapter introduces it, trim Chapter 8's copy to a back-reference.
 - **Figures.** 7.1: the boot timeline with its data sources — object timestamps, pod status, console, probe — on one clock. 7.2: the ghost — a node list at the moment the control plane turns Ready.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 08-two-lines-and-a-cpu-quota
 
-- **Character names.** Anita Rao (CTO) and Vikram Iyer (platform lead) are placeholders. Settle them in the Prologue and carry them through.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 - **Figure 8.1.** Per-run dots for the three stages (52.7 / 50.0 / 46.6 → 42.7 / 42.8 / 41.2 → 34.5 / 34.2 / 34.7), so the median falling and the spread collapsing read as one picture.
 - **Figure 8.2.** Reachability sketch: node → control-plane VM pod IP (`200`, 0.3 ms); worker VM → control-plane VM pod IP (timeout); worker VM → VIP `172.18.255.215` (reachable).
 - **Source conflict — resolve before print.** In `docs/sub-60s-cluster-strategy.md`, "What is actually left" strikes the 10 s kubelet gap as fixed, then lists "~10s silent gap inside kubelet startup on the worker" as still open. Worker join after API ready fell to 5.1 s after the fix, which suggests the second entry is stale. This draft omits it.
@@ -138,7 +138,7 @@ list for publication.
 - **Superseded estimates.** `docs/warm-pool-strategy.md` uses the coarse 17/17/18-second phase split that Chapter 7 corrected. Its "~50 s" cold build is the June figure; today's is 33.7 s.
 - **The Meridian demo scene is fiction,** but it mirrors a real, recorded symptom: agents' first requests timing out on a cold model.
 - **Figures.** 9.1: the standby lifecycle. 9.2: the two-inventories table as a diagram — shelves one item deep.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 10-hardcoded-ips-and-other-confessions
@@ -153,7 +153,7 @@ list for publication.
 - **The March commit carries an AI coding assistant as co-author** (commit trailer). Decide whether to say so in the text. It sharpens Part IV's "trust, but verify" theme, but the chapter stands without it.
 - **The Meridian briefing scene is fiction.** The badge logic it depicts is real and unchanged.
 - **Figures.** 10.1: the mind map as drawn, with the masquerade concept annotated. 10.2: the path as measured (bridge binding, no NAT hop). 10.3: the two ztunnel log lines side by side, identity fields highlighted.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 11-one-label
@@ -170,7 +170,7 @@ list for publication.
 - **Repo fixes not made:** count status codes in `run.sh`; assert (or remove) the locality claim; add a `ReferenceGrant` or drop the ListenerSet beat; update README gotcha 2 and the console's handler comment for 1.31; add a behavioural failover check to `verify.sh`.
 - **Figures.** 11.1: the Chapter 10 plumbing next to the one label. 11.2: the two refusal status lines. 11.3: the two identical `success=20 failed=0` screens — failover and total outage. 11.4: the 60-call distribution.
 - **The Meridian scenes are fiction.** The outage test and its output are real.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 12-the-model-is-just-another-service
@@ -186,7 +186,7 @@ list for publication.
 - **Topology** is judged by the API response, not a screenshot of the rendered graph. The frontend may add decoration; the node list and statuses are what the backend sent.
 - **Figures.** 12.1: two model paths — agents → cluster2 shim → host (used), and the AI gateway on cluster1 (unused). 12.2: the topology view with the 14 non-existent nodes annotated. 12.3: Kiali's empty `ai-gateway` graph beside `demo-apps`.
 - **The Meridian scenes are fiction.** Every figure quoted in them was measured.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 13-an-agent-as-a-first-class-object
@@ -199,7 +199,7 @@ list for publication.
 - **Chapter 15 overlap.** This chapter now owns the sidecar explanation; trim the opening of Chapter 15's "Where the truth goes missing" to a back-reference.
 - **Meridian's vendor** is deliberately generic. Keep it from resembling any real product.
 - **Figures.** 13.1: the object map — `Agent` → `AgentRun` → pod (`agent`, `ipc-bridge`, skill sidecar) → per-run identity and permissions → model endpoint. 13.2: the three UI modes as windows onto one set of objects.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 14-rules-the-model-cannot-break
@@ -212,13 +212,13 @@ list for publication.
 - **Warm-up schedule.** The cause of it stopping is not established. The pre-rebuild record also shows far fewer runs than a four-minute schedule implies (18 over about 26 days). The heartbeat's own comment says it keeps llama3.2 warm, but it runs against `cluster2-agent`, whose model is `qwen2.5:7b`.
 - **Verdict counts.** The Meridian close says one held, four partly, three not — matching the scorecard, with rule 2 counted as held.
 - **Figures.** 14.1: the seven-layer ladder, with each of the eight rules placed where it actually lives. 14.2: the probe results as a two-column reachability diagram.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 15-trust-but-verify
 
 - **Correction made to the table of contents.** It gave the lab 09 comparison as "llama3.2 at 22.4 tok/s against qwen2.5:7b at 15.1." Those are average run durations in seconds. Throughput was 4.0 against 11.0 tokens per second. Fixed in `book/TABLE_OF_CONTENTS.md`.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders, as in Chapter 8.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 - **Evidence not yet in the repo.** The 16 September answers (`ronics-01`, `target-node-1`/`target-node-2`, and the per-run-account permission error) come from the session record of the upgrade, not from a committed file. Commit a verification log before print, or the chapter's opening exhibit fails its own "Open the repo" promise.
 - **Demo script is out of date.** Scenes 3 and 6 of `demo-mesh-sre.sh` verify as `sympozium-agent`; since chart 0.10.75 the agent's runs use per-run accounts. Derive the account from a live run pod instead. Separately, scene 6's narration points to "pod-name suffixes and the gateway address"; in the August recording, the only unguessable detail the agent actually produced was the age.
 - **`CLAUDE.md` needs two corrections.** Its `mesh-sre-agent` section still recommends verifying as `sympozium-agent`. Its 0.10.75 entry says the agent was "confabulating a 'permission issue' writeup"; the recorded answer was accurate and named the real per-run account.
@@ -242,7 +242,7 @@ list for publication.
 - **Figures.** 16.1: the catalog as 29 marks across the planes, with three lit. 16.2: the two-agent pipeline with its token counts, and the analyst's wrong claim passing through the reviewer unchanged.
 - **Target-cluster agent's credential.** Verified on 17 September: the `target-k8s-ops` tool pack sets `KUBECONFIG` to the mounted `target-cluster-kubeconfig` Secret, whose user is `target-cluster-admin`. Add this to Chapter 14's scorecard (rule 7) and to the fixes list — a read-only service account for the target cluster would move that rule below the model.
 - **No `cluster-admin` bindings** for any identity in `sympozium-system` (checked 17 September), which is why the RBAC Auditor as specified would not have flagged Chapter 14's finding.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 17-from-the-lab-to-the-data-centre
@@ -254,7 +254,7 @@ list for publication.
 - **Chapter numbering.** This chapter was inserted as 17; the upgrade chapter moved to 18 and the TCO chapter to 19. Cross-references throughout the book were shifted accordingly on 18 September. Re-grep before print.
 - **Overlap to watch.** The capacity section and Chapter 20's worksheet cover adjacent ground. If Chapter 20 gains real cost figures, trim this chapter's capacity section to the sizing *method* and let 19 own the money.
 - **The Meridian scenes are fiction.** No Meridian figure is quantified here either; the CFO's questions are the chapter's argument in dialogue form.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 18-the-day-we-upgraded-everything
@@ -269,7 +269,7 @@ list for publication.
 - **Unmeasured.** The rebuild's total wall-clock time was not recorded, so the Meridian close says "one afternoon" rather than a number. The teardown timing came from a one-off command, not a script.
 - **Measurement corrected 17 September.** The earlier draft reported 23.9 s and a phase comparison implying the worker no longer lagged; both came from runs that stopped the clock at the control plane (see Chapter 7). Replaced with the by-name measurement. The phase comparison was removed rather than corrected: its worker row was the part the bug invalidated.
 - **The agent's role.** This chapter says plainly that an AI coding agent performed the rebuild, including the two mistakes it made (the time-limited run and the wrong recorded cause). Decide whether that belongs here or in Part IV.
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 19-reclaiming-the-margin
@@ -290,7 +290,7 @@ list for publication.
   - The 3–17 cents range is illustrative arithmetic at 10–50 cents per kWh, not a measured price.
 - **The effort figures** are `git rev-list --count HEAD` (88 as of 18 September; 81 on 9 September), `git shortlog -sne` (1 author), a count of commit messages containing "Co-Authored-By: Claude" (70; 63 on 9 September), and distinct commit days (18). The count moved because writing this book added commits to the platform repository — worth one line in the body if a reviewer finds the change confusing rather than charming. 28 working-tree changes (including this book and the September upgrade) were uncommitted at the time of writing. **Decided:** the committer is named (Mahipal) in the text above; how much further to describe the AI assistance is still open.
 - **The Meridian scenes are fiction.** The board-pack sentence sets up the epilogue, where savings are still "not yet measured".
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## 99-epilogue-own-your-cloud
@@ -313,7 +313,7 @@ list for publication.
 - **Chapter 20 now exists and carries a metered result** (18 September), so the savings line has been rewritten: the scene reports the lab's one-workload comparison and keeps "not yet measured" for *Meridian's* own invoice, which is the distinction the whole epilogue turns on. Re-read the scene against Chapter 20 before print — if that section's figures move, this scene moves with them.
 - **"Anybody can buy servers… It's most of what the rent pays for"** is an opinion in Anita's voice. Keep it as dialogue, not narration.
 - **The Meridian scene is fiction.**
-- **Character names.** Anita Rao and Vikram Iyer remain placeholders.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
 
 
 ## appendices
@@ -347,4 +347,4 @@ list for publication.
 - **The shared-identity demonstration is real and reproducible** but the credential and the CAs are committed demo material (`TODO.md` Sev1). If those keys are ever rotated or scrubbed, this chapter's proof needs re-running, and the transcript in it will no longer match.
 - **Chapter 5 correction.** The tainted worker runs a tolerating pod normally. Chapter 5 still says the second VM "has been given nothing to do," which remains true of ordinary workloads but overstates the defect. Decide whether to amend Chapter 5 itself or leave the correction here in 17.
 - **Not measured, and deliberately not claimed:** any production recovery time, any data restore, anything involving two concurrent clusters. The chapter's own "what eighty-two seconds does not mean" section is the guard; keep it if the chapter is cut for length.
-- **Character names.** Anita Rao and Vikram Iyer, as elsewhere.
+- **Character names.** Anita Rao and Vikram Iyer are final (decided 1 January 2027).
