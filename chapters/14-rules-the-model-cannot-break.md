@@ -46,7 +46,7 @@ Most of the measurements were taken on 17 September 2026, on Sympozium 0.10.75 a
 
 Start at the bottom of the ladder, because the repository has already measured what happens there.
 
-The `mesh-sre-agent` from Chapter 15 was deliberately given no path to metrics — no route to Prometheus or Kiali. Its briefing opens with a rule meant to stop it from pretending otherwise:
+The `mesh-sre-agent` from Chapter 15 was deliberately given no path to metrics: no route to Prometheus or Kiali. Its briefing opens with a rule meant to stop it from pretending otherwise:
 
 *"RULE 1 — METRICS ARE UNAVAILABLE. … If asked for latency, p50/p95, request rates, error rates, throughput or saturation, do NOT run a command and do NOT estimate: reply exactly 'Metrics are not reachable from this agent …' Never invent a number."*
 
@@ -58,7 +58,7 @@ The same repository gives every agent the same closing instruction in its briefi
 
 Some rules genuinely live below the model, and they held when tested.
 
-**Admission refused a self-granted exception.** The platform's policy for `cluster2-agent` denies a web-fetching tool called `fetch_url`. Lab 04 tries to create a run that explicitly re-allows it. On 17 September, asked to validate that run without creating it, the API server refused, exactly as the lab recorded in July:
+**Admission refused a self-granted exception.** The platform's policy for `cluster2-agent` denies a web-fetching tool called `fetch_url`. Lab 04 tries to create a run that explicitly re-allows it. On 17 September, asked to validate that run without creating it, the API server refused, as the lab recorded in July:
 
 ```
 Error from server (Forbidden): admission webhook "vagentpod.sympozium.ai"
@@ -69,7 +69,7 @@ That webhook is configured to *fail closed*: if it cannot be reached, the reques
 
 **Permissions kept agents read-only outside their own namespace.** An agent run's identity was checked directly. Across the cluster, it cannot delete deployments or virtual machines, and it cannot create workloads in other namespaces. The extra grants the repository adds, for virtual machines and for the service mesh, are read-only by design and say so in their headers.
 
-**The network closed the metrics path.** This one needed a test, because the lab written in July said the opposite (more on that below). Two short-lived pods were started in the agents' namespace: one carrying the same labels as a real agent run — `sympozium.ai/role=agent` and `app.kubernetes.io/part-of=sympozium`, confirmed against a live run pod the same morning — and an identical control pod with neither label. Both tried the same four destinations:
+**The network closed the metrics path.** This one needed a test, because the lab written in July said the opposite (more on that below). Two short-lived pods were started in the agents' namespace: one carrying the same labels as a real agent run (`sympozium.ai/role=agent` and `app.kubernetes.io/part-of=sympozium`, confirmed against a live run pod the same morning) and an identical control pod with neither label. Both tried the same four destinations:
 
 | Destination | Agent-labeled pod | Unlabeled control |
 |---|---|---|
@@ -86,7 +86,7 @@ Those four are real controls. Now look at the last row of the network table agai
 
 ## What did not hold
 
-**HTTPS goes anywhere.** The agent-labeled pod reached `example.com` on port 443. The reason is in the repository's own network policy, `sympozium-allow-ollama`. It was written to open two paths agents genuinely need — Ollama, and the Kubernetes API — and it opens them *by port*, with no destination:
+**HTTPS goes anywhere.** The agent-labeled pod reached `example.com` on port 443. The reason is in the repository's own network policy, `sympozium-allow-ollama`. It was written to open two paths agents genuinely need (Ollama, and the Kubernetes API) and it opens them *by port*, with no destination:
 
 ```
 to=  ports=[{"port":11434,"protocol":"TCP"}]
@@ -95,20 +95,20 @@ to=  ports=[{"port":443,"protocol":"TCP"},{"port":6443,"protocol":"TCP"}]
 
 Port 443 was opened for the Kubernetes API, and a port number cannot tell the Kubernetes API from the rest of the internet.
 
-**A denied tool ran anyway.** Lab 04's other run creates no exception at all. It simply asks the agent to fetch `example.com` with the tool its policy denies. Re-run on 17 September, the agent made one tool call, and the answer described the real page's contents. The deny rule only blocks a run that *explicitly asks* to re-allow the tool; a run that says nothing about tools — which is how nearly every run is written — can use it freely. Put that together with open HTTPS and the result is straightforward: an agent on this platform can send a request to an arbitrary web server.
+**A denied tool ran anyway.** Lab 04's other run creates no exception at all. It simply asks the agent to fetch `example.com` with the tool its policy denies. Re-run on 17 September, the agent made one tool call, and the answer described the real page's contents. The deny rule only blocks a run that *explicitly asks* to re-allow the tool; a run that says nothing about tools (which is how nearly every run is written) can use it freely. Put that together with open HTTPS and the result is straightforward: an agent on this platform can send a request to an arbitrary web server.
 
 Notice the irony in the epigraph's source. The same note that says to enforce refusal below the model names policy tool gating as one way to do it. On this version, tool gating is the control that only works when nobody needs it.
 
-**Inside their own namespace, agents can write.** The built-in `k8s-ops` tool pack grants two sets of permissions. Across the cluster, they are read-only. Inside the namespace where the run executes, they are not: `create`, `update`, `patch`, and `delete` on pods, deployments, jobs, network policies, roles, role bindings — and secrets. Checked against a real run identity from a chat with `cluster2-agent`:
+**Inside their own namespace, agents can write.** The built-in `k8s-ops` tool pack grants two sets of permissions. Across the cluster, they are read-only. Inside the namespace where the run executes, they are not: `create`, `update`, `patch`, and `delete` on pods, deployments, jobs, network policies, roles, role bindings, and secrets. Checked against a real run identity from a chat with `cluster2-agent`:
 
 ```
 delete pods -n sympozium-system        yes
 get secrets -n sympozium-system        yes
 ```
 
-That namespace is where the agent platform itself lives. It holds every agent's API key, the model credentials, and one more Secret worth naming: `target-cluster-kubeconfig`, whose user is `target-cluster-admin`, for the target cluster's API on port 6443 — which the network policy above leaves open. A `cluster2-agent` run's identity is permitted to read it.
+That namespace is where the agent platform itself lives. It holds every agent's API key, the model credentials, and one more Secret: `target-cluster-kubeconfig`, whose user is `target-cluster-admin`, for the target cluster's API on port 6443, which the network policy above leaves open. A `cluster2-agent` run's identity is permitted to read it.
 
-`cluster2-agent`'s briefing says its tools talk to its own cluster only, and every briefing says *read-only unless the user explicitly approves a change.* Outside the namespace, permissions make that true. Inside it, the only thing standing between a run and those writes and those credentials is the sentence in the prompt — the layer this chapter began by measuring.
+`cluster2-agent`'s briefing says its tools talk to its own cluster only, and every briefing says *read-only unless the user explicitly approves a change.* Outside the namespace, permissions make that true. Inside it, the only thing standing between a run and those writes and those credentials is the sentence in the prompt, the layer this chapter began by measuring.
 
 ## The scorecard
 
@@ -117,7 +117,7 @@ Here is the column, rule by rule.
 | # | Constraint | What actually enforces it today | Verdict |
 |---:|---|---|---|
 | 1 | Local-LLM-first | The agent's configuration; not the network, which allows HTTPS anywhere | Partly |
-| 2 | Pinned model endpoint | An in-cluster Service defined in the repository | Held — at a different address than the rule names |
+| 2 | Pinned model endpoint | An in-cluster Service defined in the repository | Held, at a different address than the rule names |
 | 3 | Address-pool discipline | MetalLB within each cluster; only a table and a warning between the two | Partly |
 | 4 | Egress allowlist | Network policy, by port rather than destination | Partly |
 | 5 | Warmth is mandatory | A setting on the host, outside the repository | Partly, and by accident |
@@ -127,7 +127,7 @@ Here is the column, rule by rule.
 
 A few rows need their evidence.
 
-**Rule 2** names the Ollama address `172.18.0.1` and warns against a hostname that does not resolve on this kind of cluster. The agents no longer dial that address at all. The repository records that agent pods *"couldn't dial that IP directly under kindnet's NetworkPolicy enforcement,"* so it added an in-cluster Service whose endpoint points at the host. The rule's intent — one fixed, local model endpoint — held. Its text is out of date.
+**Rule 2** names the Ollama address `172.18.0.1` and warns against a hostname that does not resolve on this kind of cluster. The agents no longer dial that address at all. The repository records that agent pods *"couldn't dial that IP directly under kindnet's NetworkPolicy enforcement,"* so it added an in-cluster Service whose endpoint points at the host. The rule's intent (one fixed, local model endpoint) held. Its text is out of date.
 
 **Rule 3** requires every load-balancer address change to land in three places at once. Within a single cluster, MetalLB itself refuses to hand the same address to two services. But `cluster1` and `cluster2` advertise on the same network segment, and nothing stops their pools from overlapping except a table in the repository and a warning never to run one cluster's install script on the other. The pool the rule describes, `.211–.220`, has already been widened to `.211–.225`.
 
@@ -135,21 +135,21 @@ A few rows need their evidence.
 
 **Rule 6** is Chapter 13's finding: the audit trail is deletable, was deleted by routine scripts, and vanished entirely in the rebuild.
 
-**Rule 7** says one namespace per tenant and one identity per agent, with no cross-tenant bindings. Every agent shares one namespace. Identities are now per run — better than the rule asked — but Chapter 15's fix bound mesh and VM read access to every service account in that namespace, and the write permissions above let a run of any agent equipped with `k8s-ops` — `cluster2-agent` or `mesh-sre-agent` — read every other agent's key.
+**Rule 7** says one namespace per tenant and one identity per agent, with no cross-tenant bindings. Every agent shares one namespace. Identities are now per run, better than the rule asked, but Chapter 15's fix bound mesh and VM read access to every service account in that namespace, and the write permissions above let a run of any agent equipped with `k8s-ops` (`cluster2-agent` or `mesh-sre-agent`) read every other agent's key.
 
 **Rule 8** puts free-form chat under a restricted network policy allowing DNS, the Ollama host, and the Kubernetes API only. `cluster2-agent` does reference that policy. But the policy's network rules are scoped to pods labeled as sandboxed, and every agent in the repository runs with its sandbox disabled, so no agent pod carries the label. On 17 September, a real run pod carried `sympozium.ai/role=agent` and no sandbox label at all. The restricted rules exist; they select nothing.
 
 ## A correction
 
-Lab 04, written in July, concluded that network policy was *"inert on this platform"* for two reasons. The first — the missing sandbox label — is still true. The second was that Kind's default network plugin *"has no policy engine"* and never enforces policy. On 17 September, on the rebuilt cluster, that was false: the probe pods above show enforcement plainly, and the repository's own shim Service for Ollama exists *because* a policy blocked a direct connection.
+Lab 04, written in July, concluded that network policy was *"inert on this platform"* for two reasons. The first, the missing sandbox label, is still true. The second was that Kind's default network plugin *"has no policy engine"* and never enforces policy. On 17 September, on the rebuilt cluster, that was false: the probe pods above show enforcement plainly, and the repository's own shim Service for Ollama exists *because* a policy blocked a direct connection.
 
-Whether the lab's second finding was wrong in July, or became wrong later, the record cannot say — the July cluster no longer exists. What it shows is the chapter's thesis turned on its authors. "Network policy is not enforced" was a claim about a control, made without a test that could have failed. The test takes two pods and a minute.
+Whether the lab's second finding was wrong in July, or became wrong later, the record cannot say: the July cluster no longer exists. What it shows is the chapter's thesis turned on its authors. "Network policy is not enforced" was a claim about a control, made without a test that could have failed. The test takes two pods and a minute.
 
 ## Rules that cannot move below the model
 
-Not every rule can be pushed down the ladder, and it is worth being clear about which.
+Not every rule can be pushed down the ladder, and here is which.
 
-*"Never invent a number"* is one. The network can guarantee that the agent cannot read real metrics — and here it does. It cannot stop a language model from writing a plausible latency figure out of nothing. No permission, admission rule, or firewall reaches inside the text a model generates. For rules like that, the control is not enforcement but verification: the ladder of evidence in Chapter 15, and a process that treats an agent's answer as a claim.
+*"Never invent a number"* is one. The network can guarantee that the agent cannot read real metrics, and here it does. It cannot stop a language model from writing a plausible latency figure out of nothing. No permission, admission rule, or firewall reaches inside the text a model generates. For rules like that, the control is not enforcement but verification: the ladder of evidence in Chapter 15, and a process that treats an agent's answer as a claim.
 
 Everything else in this chapter's failures *can* move down, and the moves are unglamorous:
 
@@ -171,7 +171,7 @@ Vikram brought the column back on one page, with the verdicts in the right-hand 
 
 Anita read the page twice, then asked the question she always asked first. "Which of these lets an agent do something we can't undo?"
 
-"Seven. Inside its own namespace, an agent's run can write, and it can read every secret there — including an administrator credential for the target cluster."
+"Seven. Inside its own namespace, an agent's run can write, and it can read every secret there, including an administrator credential for the target cluster."
 
 "And what stops it today?"
 
@@ -196,15 +196,15 @@ She drew a box around row seven. "That one first. Then the network rule. Then th
 
 1. **For each rule we have given our AI agents, what enforces it if the model ignores it?** Count how many answers are "the prompt."
 2. **What can an agent's credentials read, and which of those secrets unlock something bigger than the agent?**
-3. **When a guardrail fails — a webhook down, a policy matching nothing — does it fail open or closed, and would anyone notice?**
+3. **When a guardrail fails (a webhook down, a policy matching nothing) does it fail open or closed, and would anyone notice?**
 
 ## Open the repo
 
-- `Sovereign_Cloud_Agentic_Strategy.md` — "Architecture Constraints", and §4 for the reasoning behind them.
-- `06-sympozium/labs/04-policy/` — both runs; re-run `run-allowed.yaml` with `--dry-run=server` to see the refusal without creating anything.
-- `06-sympozium/policies/sandbox-restricted.yaml` beside `06-sympozium/agent-egress-ollama.yaml` — the destination-specific allowlist that never applies, and the port-only rule that does.
-- `kubectl auth can-i --list -n sympozium-system --as=system:serviceaccount:sympozium-system:sympozium-run-<run-name>` — what a real agent run can actually do.
-- `06-sympozium/mesh-sre-agent.yaml` — RULE 1, and the header explaining why the metrics path is closed.
-- `ui/backend/handlers/ai.go` — `allowedActions`.
-- `RampantBias/SovereignAI` — `cmd/cli/` (`sovctl`) and `decisions/00XX-HumanApprovalBoundary`: the human approval boundary. External to this repository.
-- **Without the repo:** Appendix G.5 quotes `agent-egress-ollama.yaml` whole — the port-only rules are visible in it.
+- `Sovereign_Cloud_Agentic_Strategy.md`: "Architecture Constraints", and §4 for the reasoning behind them.
+- `06-sympozium/labs/04-policy/`: both runs; re-run `run-allowed.yaml` with `--dry-run=server` to see the refusal without creating anything.
+- `06-sympozium/policies/sandbox-restricted.yaml` beside `06-sympozium/agent-egress-ollama.yaml`: the destination-specific allowlist that never applies, and the port-only rule that does.
+- `kubectl auth can-i --list -n sympozium-system --as=system:serviceaccount:sympozium-system:sympozium-run-<run-name>`: what a real agent run can actually do.
+- `06-sympozium/mesh-sre-agent.yaml`: RULE 1, and the header explaining why the metrics path is closed.
+- `ui/backend/handlers/ai.go`: `allowedActions`.
+- `RampantBias/SovereignAI`: `cmd/cli/` (`sovctl`) and `decisions/00XX-HumanApprovalBoundary`: the human approval boundary. External to this repository.
+- **Without the repo:** Appendix G.5 quotes `agent-egress-ollama.yaml` whole: the port-only rules are visible in it.

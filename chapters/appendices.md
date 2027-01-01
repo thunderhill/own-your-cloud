@@ -6,20 +6,20 @@
 
 Eight appendices, for readers who want to check the book rather than take its word. Each was checked against the repository and the running platform on 17 September 2026 (Appendix G, on 18 September). Where the repository's own documentation disagrees with what was running, both are shown.
 
-- **A. The repo, stage by stage** — what each directory does, and the `make` targets that matter.
-- **B. Addresses that must not move** — the network address plan, as reserved and as found.
-- **C. The failure-mode catalog** — every documented failure, grouped by what you would see.
-- **D. The measurement protocol** — the figures as last measured, and the rules for measuring them again.
-- **E. The ten labs** — the agent-platform labs, with their original honesty markers and what this book re-checked.
-- **F. A glossary for the boardroom** — one plain-English sentence per term.
-- **G. Key files, quoted** — the load-bearing code and manifests, verbatim, for readers without the companion repository.
-- **H. Sources** — what the book draws on, and which of it a reader can check.
+- **A. The repo, stage by stage**: what each directory does, and the `make` targets that matter.
+- **B. Addresses that must not move**: the network address plan, as reserved and as found.
+- **C. The failure-mode catalog**: every documented failure, grouped by what you would see.
+- **D. The measurement protocol**: the figures as last measured, and the rules for measuring them again.
+- **E. The ten labs**: the agent-platform labs, with their original status markers and what this book re-checked.
+- **F. A glossary for the boardroom**: one plain-English sentence per term.
+- **G. Key files, quoted**: the load-bearing code and manifests, verbatim, for readers without the companion repository.
+- **H. Sources**: what the book draws on, and which of it a reader can check.
 
 ## Appendix A — The repo, stage by stage
 
 *Build log · 17 September 2026*
 
-The numbered directories run in order. Four prerequisites are **not** created by any script, and are easy to forget when reproducing the platform: the two Kind clusters themselves (`cluster1` and `cluster2`); KubeVirt (v1.9.0) and CDI (v1.66.0) on `cluster2`; and the `ubuntu-noble-dv` base disk image the golden-image bake starts from.
+The numbered directories run in order. Four prerequisites are not created by any script, and are easy to forget when reproducing the platform: the two Kind clusters themselves (`cluster1` and `cluster2`); KubeVirt (v1.9.0) and CDI (v1.66.0) on `cluster2`; and the `ubuntu-noble-dv` base disk image the golden-image bake starts from.
 
 ### 00-prereqs
 
@@ -27,11 +27,11 @@ The numbered directories run in order. Four prerequisites are **not** created by
 
 ### 01-metallb
 
-Installs MetalLB, which gives Services on the workstation's Docker network real IP addresses, and configures the address pool for `cluster2` (now `.211–.225`, widened by `07-istio-advanced`). **Do not run it against `cluster1`**: it tries to substitute a placeholder that does not exist in its configuration file, so it would advertise `cluster2`'s range on the shared network (Appendix B). *Target:* `make metallb`.
+Installs MetalLB, which gives Services on the workstation's Docker network real IP addresses, and configures the address pool for `cluster2` (now `.211–.225`, widened by `07-istio-advanced`). Do not run it against `cluster1`: it tries to substitute a placeholder that does not exist in its configuration file, so it would advertise `cluster2`'s range on the shared network (Appendix B). *Target:* `make metallb`.
 
 ### 02-capi-init
 
-`init-management-cluster.sh` turns `cluster2` into a cluster factory. It installs Cluster API v1.14.2, the KubeVirt infrastructure provider (CAPK) v0.11.2, and the k3s bootstrap and control-plane providers v0.3.0. It then replaces a dead proxy image those providers ship (Chapter 19), and runs `scripts/configure-kubevirt-perf.sh`, which applies the CPU setting that cut eight seconds from every VM start (Chapter 8). That auto-run can silently do nothing — not, as first diagnosed, because it races KubeVirt's start-up, but because the script's own readiness waits can outlast whatever time limit its caller imposes, and it is killed before reaching that last step (Chapter 19). Check afterwards that the setting landed. *Targets:* `make capi-init`, `make kubevirt-perf`.
+`init-management-cluster.sh` turns `cluster2` into a cluster factory. It installs Cluster API v1.14.2, the KubeVirt infrastructure provider (CAPK) v0.11.2, and the k3s bootstrap and control-plane providers v0.3.0. It then replaces a dead proxy image those providers ship (Chapter 19), and runs `scripts/configure-kubevirt-perf.sh`, which applies the CPU setting that cut eight seconds from every VM start (Chapter 8). That auto-run can silently do nothing, not, as first diagnosed, because it races KubeVirt's start-up, but because the script's own readiness waits can outlast whatever time limit its caller imposes, and it is killed before reaching that last step (Chapter 19). Check afterwards that the setting landed. *Targets:* `make capi-init`, `make kubevirt-perf`.
 
 ### 03-target-cluster
 
@@ -45,7 +45,7 @@ The cluster declarations. `target-cluster-warm.yaml` is the default: seven objec
 
 ### 05-istio
 
-The "before" picture, kept on purpose (Chapter 10). `install-istio-ambient.sh` installs Istio 1.28 on the target cluster — outside Istio's tested range on Kubernetes 1.37. `cross-cluster-demo.sh` is the eight-step hand-plumbed demo, and `cross-cluster-mindmap.html` is its diagram. *Target:* `make istio`.
+The "before" picture, kept on purpose (Chapter 10). `install-istio-ambient.sh` installs Istio 1.28 on the target cluster, outside Istio's tested range on Kubernetes 1.37. `cross-cluster-demo.sh` is the eight-step hand-plumbed demo, and `cross-cluster-mindmap.html` is its diagram. *Target:* `make istio`.
 
 ### 06-sympozium
 
@@ -53,7 +53,7 @@ The agent platform. `install-sympozium.sh` pins chart 0.10.75. The three serving
 
 ### 07-istio-advanced
 
-The "after" picture: five acts on Istio 1.31 across `cluster1` and `cluster2` — Gateway API, waypoints, multicluster, the AI gateway, and observability — plus `verify.sh` (22 checks) and `clean.sh` (Chapters 11 and 12). *Targets:* `make istio-adv-prereqs`, `istio-adv-install`, `istio-adv-act1` to `act5`, `istio-adv-demo`, `istio-adv-verify`, `istio-adv-clean`.
+The "after" picture: five acts on Istio 1.31 across `cluster1` and `cluster2`: Gateway API, waypoints, multicluster, the AI gateway, and observability, plus `verify.sh` (22 checks) and `clean.sh` (Chapters 11 and 12). *Targets:* `make istio-adv-prereqs`, `istio-adv-install`, `istio-adv-act1` to `act5`, `istio-adv-demo`, `istio-adv-verify`, `istio-adv-clean`.
 
 ### scripts/
 
@@ -61,7 +61,7 @@ The measurement instruments `phase-timings.sh` and `time-to-ready.sh` (Appendix 
 
 ### ui/
 
-The web console: a React frontend and a Go backend (port 8080), with SRE, AI and Visual modes (Chapters 12 and 13). `run-ui.sh` starts both for development. The production manifest in `ui/k8s/` was not deployed on 17 September: the `kubeui` namespace did not exist. *Targets:* `make ui`, `make ui-build`. Since 13 October the backend also runs the target cluster in **on-demand mode** by default (Chapter 9): `handlers/activator.go` is the front door that builds the cluster on first access, `handlers/activity.go` decides when an unused cluster is deleted, and `ui/k8s/target-frontdoor.yaml` gives the front door its address. `POOL_MODE=standby` restores the always-built standby; `POOL_IDLE_TTL` sets the idle limit (default `1h`).
+The web console: a React frontend and a Go backend (port 8080), with SRE, AI and Visual modes (Chapters 12 and 13). `run-ui.sh` starts both for development. The production manifest in `ui/k8s/` was not deployed on 17 September: the `kubeui` namespace did not exist. *Targets:* `make ui`, `make ui-build`. Since 13 October the backend also runs the target cluster in on-demand mode by default (Chapter 9): `handlers/activator.go` is the front door that builds the cluster on first access, `handlers/activity.go` decides when an unused cluster is deleted, and `ui/k8s/target-frontdoor.yaml` gives the front door its address. `POOL_MODE=standby` restores the always-built standby; `POOL_IDLE_TTL` sets the idle limit (default `1h`).
 
 ### docs/, and the top level
 
@@ -80,7 +80,7 @@ The Makefile defines 65 targets. These are the ones this book used.
 | `make kubevirt-perf` | Applies the KubeVirt CPU setting | Cluster state, not manifest state: re-run after rebuilding `cluster2` |
 | `make capk-patch` | Swaps in the patched CAPK controller (added 23 September) | Cluster state too; `capi-init` runs it, but only warns if it fails (Chapter 8) |
 | `make time-to-ready-by-name RUNS=5` | Times a build by node name | Waits for the previous run's VMs before starting the clock since 30 September (Appendix D) |
-| `make phase-timings` | Per-phase breakdown of a cluster build | Counts nodes, not names — see Appendix D |
+| `make phase-timings` | Per-phase breakdown of a cluster build | Counts nodes, not names; see Appendix D |
 | `make registry-fix` | Maps the registry alias for containerd | See Appendix C.5 |
 | `make istio` | Istio 1.28 on the target cluster | The legacy path; unsupported on Kubernetes 1.37 |
 | `make sympozium-install` / `sympozium-lb` | Installs the agent platform; gives its Services addresses | Re-run `sympozium-lb` after any serving Deployment is regenerated |
@@ -101,28 +101,28 @@ Both Kind clusters live on one Docker network, `172.18.0.0/16`, and both run Met
 
 | Address | Reserved for | Cluster | Allocated, 17 Sept | Files naming it |
 |---|---|---|---|---|
-| `.200` | `httpbin-lb` — legacy `05-istio` demo | cluster1 | No | 9 |
+| `.200` | `httpbin-lb`, legacy `05-istio` demo | cluster1 | No | 9 |
 | `.201` | Act 1 edge gateway | cluster1 | Yes | 4 |
 | `.202` | Act 3 east-west gateway | cluster1 | Yes | 2 |
 | `.203` | Act 4 AI gateway | cluster1 | Yes | 3 |
 | `.204` | Kiali | cluster1 | Yes | 3 |
-| `.211` | Web console frontend | cluster2 | No — not deployed | 10 |
+| `.211` | Web console frontend | cluster2 | No, not deployed | 10 |
 | `.212` | Sympozium API and dashboard | cluster2 | Yes | 4 |
 | `.213` | `cluster2-agent` | cluster2 | Yes | 4 |
 | `.214` | `target-cluster-agent` | cluster2 | Yes | 4 |
 | `.215` | Target cluster API server (since 21 October the resident server pod, or the VM control plane, never both) | cluster2 | Yes | 18 |
-| `.216` | Target-cluster nginx proxy — legacy `05-istio`, only while it runs | cluster2 | No | 5 |
+| `.216` | Target-cluster nginx proxy, legacy `05-istio`, only while it runs | cluster2 | No | 5 |
 | `.217` | Security agent | cluster2 | No | 4 |
 | `.218` | `cost-analyzer` | cluster2 | No | 3 |
 | `.219` | `incident-responder` | cluster2 | No | 3 |
 | `.220` | Host Ollama load balancer (optional) | cluster2 | No | 4 |
 | `.221` | Act 3 east-west gateway | cluster2 | Yes | 3 |
 | `.222` | `mesh-sre-agent` | cluster2 | Yes | 3 |
-| `.223` | Target-cluster front door, on-demand mode — added 13 October, after this table's survey | cluster2 | Not surveyed | Not counted |
+| `.223` | Target-cluster front door, on-demand mode, added 13 October, after this table's survey | cluster2 | Not surveyed | Not counted |
 
 "Files naming it" counts shell, YAML, Go, TypeScript, env and Makefile files outside `book/`. Seven of the seventeen addresses reserved on 17 September were not in use that day, and every one of them is still written into between three and ten files.
 
-The node addresses on the same network matter too. `172.18.0.1` is the host, where the models run. `.2`, `.3` and `.4` were `cluster1-control-plane`, `cluster2-control-plane` and the image registry — in that order *on that day*. Docker hands those addresses out in the order containers join the network, which is why `172.18.0.2:5000`, the registry address baked into image references, is an alias that only containerd resolves (Appendix C.5).
+The node addresses on the same network matter too. `172.18.0.1` is the host, where the models run. `.2`, `.3` and `.4` were `cluster1-control-plane`, `cluster2-control-plane` and the image registry, in that order *on that day*. Docker hands those addresses out in the order containers join the network, which is why `172.18.0.2:5000`, the registry address baked into image references, is an alias that only containerd resolves (Appendix C.5).
 
 ### Pool discipline
 
@@ -137,11 +137,11 @@ The node addresses on the same network matter too. `172.18.0.1` is the host, whe
 
 *Build log · February–September 2026*
 
-The platform's operating notes list 23 pitfalls, and the chapters of this book found more. They are grouped here by **what you would see**, because that is what an engineer has at 2 a.m. The most expensive group is not the crashes. It is the failures that look like success.
+The platform's operating notes list 23 pitfalls, and the chapters of this book found more. They are grouped here by what you would see, because that is what an engineer has at 2 a.m. The most expensive group is the failures that look like success.
 
 ### C.1 A crash loop with exit code 2 and no log output
 
-One sidecar — the agent platform's `web-proxy` — produced this identical symptom from four different causes.
+One sidecar (the agent platform's `web-proxy`) produced this identical symptom from four different causes.
 
 | Cause | When | Fix or status |
 |---|---|---|
@@ -158,7 +158,7 @@ One sidecar — the agent platform's `web-proxy` — produced this identical sym
 | The KubeVirt CPU setting's applying step never ran because the setup script itself was killed by an external time limit mid-readiness-wait (corrected 18 September; first misdiagnosed as a race with KubeVirt's own start-up) | `configure-kubevirt-perf.sh` auto-run (Chapter 19) | Check `supportContainerResources` after any `capi-init`; re-run `make kubevirt-perf` |
 | A documented `K3S_VERSION` override never reached the image being baked | `bake-common.sh` (Chapter 19) | Both version literals updated and commented |
 | Image checks tested whether a tag existed, not what it contained | `ensure-warm-image`, `pre-pull` | `:warm` rebaked; `:latest` and `:preinit` still stale |
-| Built-in SkillPacks "silently dropped" at install — really the chart applying them before its own admission webhook was serving | `helm install` | `fix-missing-builtin-skillpacks.sh` |
+| Built-in SkillPacks "silently dropped" at install, really the chart applying them before its own admission webhook was serving | `helm install` | `fix-missing-builtin-skillpacks.sh` |
 | Agent runs created in quick succession raced into a terminal `Failed`, which the controller never retries | Serving re-pin | Delete the failed run and let the controller recreate it |
 | A failover check counted any non-empty body as success, so a total outage printed `success=20 failed=0` | Act 3 `run.sh` (Chapter 11) | Not fixed; the console's failover action counts HTTP 200 |
 | A timing script started its clock while the previous run's VMs still held 14 GiB, so a new control plane waited up to 12 s to be scheduled inside the timed window; one faster build measured as slower | `time-to-ready-by-name.sh` (Chapter 8; flagged in `measurements/README.md` on 19 September) | Fixed 30 September: waits for the old VMs, VMIs and launcher pods first |
@@ -171,7 +171,7 @@ One sidecar — the agent platform's `web-proxy` — produced this identical sym
 |---|---|---|
 | The worker node was `Ready` but tainted as uninitialized, so it accepted no workloads; behind the `Ready`, its agent failed after fifteen minutes and restarted, indefinitely | Target cluster (Chapter 5) | Fixed 23 September: `cloud-provider=external` removed. The fix exposed C.5's VM-to-VM row |
 | After `kubectl delete cluster`, both Node objects stayed in the resident server, still `Ready` | Hosted control plane, from 21 October: Cluster API deletes Nodes through a control-plane object, and this cluster has none (Chapter 8) | Every console teardown deletes them explicitly; a hand-run delete must too |
-| A ghost node baked into the golden image satisfied "2 nodes Ready" before the worker joined | Both timing scripts, and (found 18 September) the UI backend's own `targetNodesReady` — used by both the Deploy button's build path and the warm pool (Chapter 7, Chapter 9) | Measure/count by name (Appendix D); fixed in `pool.go` 18 September, standalone scripts still not fixed |
+| A ghost node baked into the golden image satisfied "2 nodes Ready" before the worker joined | Both timing scripts, and (found 18 September) the UI backend's own `targetNodesReady`, used by both the Deploy button's build path and the warm pool (Chapter 7, Chapter 9) | Measure/count by name (Appendix D); fixed in `pool.go` 18 September, standalone scripts still not fixed |
 | A missing worker timestamp was treated as zero, so "both nodes" meant the control plane only | `phase-timings.sh` (Chapter 7) | Not fixed |
 | The deterministic permission check tested an identity running pods no longer used | Agent RBAC after 0.10.75 (Chapter 15) | Bindings moved to a group; check the live pod's account |
 | A topology view labelled `live` drew 14 nodes that did not exist, 13 of them healthy | Visual mode (Chapter 12) | Not fixed |
@@ -297,12 +297,12 @@ Notice the last column. The spread that had collapsed to half a second was back 
 
 `scripts/phase-timings.sh` attributes a build's wall clock to its phases, read-only and without logging in to the guests. Its sources, in its own words:
 
-- Cluster API and CAPK object creation timestamps — the controller chain.
-- VM instance phase transitions — scheduling to running.
-- The launcher container's start time — disk unpack and hypervisor start.
-- The guest serial console (`kubectl logs -c guest-console-log`) — kernel, initramfs, systemd, cloud-init, and k3s start.
-- Node `Ready` transitions — the metric itself.
-- A host-side probe loop — the API server's first TCP accept, and its first healthy answer.
+- Cluster API and CAPK object creation timestamps: the controller chain.
+- VM instance phase transitions: scheduling to running.
+- The launcher container's start time: disk unpack and hypervisor start.
+- The guest serial console (`kubectl logs -c guest-console-log`): kernel, initramfs, systemd, cloud-init, and k3s start.
+- Node `Ready` transitions: the metric itself.
+- A host-side probe loop: the API server's first TCP accept, and its first healthy answer.
 
 Guest console timestamps count seconds since boot, not time of day. The script anchors them to the wall clock using cloud-init's own log lines, which carry both: *"running 'init' at Wed, 09 Sep 2026 06:44:19 +0000. Up 6.81 seconds."* Subtract the uptime from the date, and every console line lands on the same clock as the Kubernetes objects.
 
@@ -324,14 +324,14 @@ Guest console timestamps count seconds since boot, not time of day. The script a
 
 ### D.4 Measuring bring-up by name
 
-The repository's two original timing scripts, `time-to-ready.sh` and `phase-timings.sh`, still wait for a node *count*, which a ghost node can satisfy before the worker joins. The procedure below is now committed as **`scripts/time-to-ready-by-name.sh`** (`make time-to-ready-by-name`), which waits by name, ignores and *names* any node matching neither pattern, and fails loudly on a missing timestamp rather than reporting it as zero. The 33.7-second figure was measured this way, three times:
+The repository's two original timing scripts, `time-to-ready.sh` and `phase-timings.sh`, still wait for a node *count*, which a ghost node can satisfy before the worker joins. The procedure below is now committed as `scripts/time-to-ready-by-name.sh` (`make time-to-ready-by-name`), which waits by name, ignores and *names* any node matching neither pattern, and fails loudly on a missing timestamp rather than reporting it as zero. The 33.7-second figure was measured this way, three times:
 
 1. Delete the cluster, and wait until no virtual machine or VM instance named `target-cluster` remains.
 2. Seed the fixed certificate and token secrets (`scripts/seed-cluster-secrets.sh`).
 3. Start the clock, and apply `03-target-cluster/target-cluster-warm.yaml`.
 4. Every half-second, fetch the target kubeconfig if you don't have it yet, and list nodes with their `Ready` condition.
 5. Record, separately, the first moment a node whose name contains `-cp-` is `Ready`, and the first moment a node whose name contains `-workers-` is `Ready`.
-6. Cross-check both against each node's `Ready` `lastTransitionTime` from the API. *(The committed script does not do this step — it was performed by hand for the 17 September figures. Either do it by hand, or treat the polled values as the measurement, which is what Chapter 17's drill does.)*
+6. Cross-check both against each node's `Ready` `lastTransitionTime` from the API. *(The committed script does not do this step; it was performed by hand for the 17 September figures. Either do it by hand, or treat the polled values as the measurement, which is what Chapter 17's drill does.)*
 7. Afterwards, refresh the agents' copy of the target credentials (`06-sympozium/refresh-target-kubeconfig.sh`).
 
 Run it directly:
@@ -344,7 +344,7 @@ make time-to-ready-by-name RUNS=3
 
 ### D.5 The recovery drill
 
-Chapter 17's cycle — destroy, rebuild, deploy, serve — measured on 19 September 2026, N=5 after one discarded rehearsal, with the boundary table committed to `measurements/README.md` **before the first measured run**. Raw data: `measurements/ch17-recovery-drill-20260919-163611.tsv`; script: `measurements/ch-recovery-drill.sh`.
+Chapter 17's cycle (destroy, rebuild, deploy, serve) measured on 19 September 2026, N=5 after one discarded rehearsal, with the boundary table committed to `measurements/README.md` before the first measured run. Raw data: `measurements/ch17-recovery-drill-20260919-163611.tsv`; script: `measurements/ch-recovery-drill.sh`.
 
 | Figure | Median | Spread |
 |---|---:|---:|
@@ -368,7 +368,7 @@ Re-run on 8 October 2026 on the 18-second platform, with the same script and bou
 
 One pre-registered expectation failed: teardown was predicted unchanged at about 45 s and came in at 40.02 s. The cause was not investigated.
 
-Pre-flight gates abort rather than adjust: the `:warm` image must already be cached (recording its image ID, not just its tag), `supportContainerResources` must be present at `cpu: "1"`, and no warm-pool controller may be running. The workload is `rancher/mirrored-library-busybox`, baked into the golden image — every run recorded zero `Pulling` events, so nothing was fetched from the internet inside the clock.
+Pre-flight gates abort rather than adjust: the `:warm` image must already be cached (recording its image ID, not just its tag), `supportContainerResources` must be present at `cpu: "1"`, and no warm-pool controller may be running. The workload is `rancher/mirrored-library-busybox`, baked into the golden image; every run recorded zero `Pulling` events, so nothing was fetched from the internet inside the clock.
 
 ### D.6 The parallel-metering run
 
@@ -385,68 +385,68 @@ The labs in `06-sympozium/labs/` were written in July against Sympozium 0.10.38.
 | # | Lab | What it shows | Marker (July, 0.10.38) | Re-checked in this book |
 |---|---|---|---|---|
 | 01 | `chat-serving` | An agent as an OpenAI-compatible chat endpoint | ✅ works | Serving endpoints answered on 17 September (`verify.sh`); live completions through all three agents on 16 September (Chapter 19) |
-| 02 | `agentrun` | A one-shot task as a Kubernetes object | ✅ works — needs explicit `agentId`, `model`, `sessionKey`, `skills` | Re-run; required fields confirmed by a server dry run (Chapter 13) |
+| 02 | `agentrun` | A one-shot task as a Kubernetes object | ✅ works: needs explicit `agentId`, `model`, `sessionKey`, `skills` | Re-run; required fields confirmed by a server dry run (Chapter 13) |
 | 03 | `schedule` | Timed agent work | ⚠️ prompt-only tasks work; skill-using tasks don't | The platform's warm-up schedule was found stopped (Chapters 9 and 14) |
 | 04 | `policy` | Tool gating, egress, sandbox | ⚠️ explicit override blocked; default deny not enforced; network policy inert | Override still refused; denied tool still used; network policy *is* now enforced, but the sandbox policy selects no pods (Chapter 14) |
 | 05 | `mcpserver` | External tool servers | ✅ discovery works; ⚠️ tool calls flaky with the model | Not re-checked |
-| 06 | `ensemble` | Agents handing work to each other | ✅ works — `spec.enabled: true` required | Re-run end to end and cleaned up (Chapter 16) |
+| 06 | `ensemble` | Agents handing work to each other | ✅ works: `spec.enabled: true` required | Re-run end to end and cleaned up (Chapter 16) |
 | 07 | `model-fit` | Which models fit the hardware | ✅ works | Re-run: 1,365 candidate models scored against the host (Chapter 16) |
-| 08 | `capstone` | A real task under policy | ✅ works, partially — an RBAC gap surfaces | Not re-checked |
+| 08 | `capstone` | A real task under policy | ✅ works, partially: an RBAC gap surfaces | Not re-checked |
 | 09 | `metrics` | Tokens, tool calls and latency compared across models | ✅ works | Not re-run; figures predate three chart upgrades (Chapter 15) |
-| 10 | `sre-triage` | A scored diagnosis of a broken workload | ✅ works — 3/3 root-caused an ImagePullBackOff | Not re-run (Chapter 15) |
+| 10 | `sre-triage` | A scored diagnosis of a broken workload | ✅ works: 3/3 root-caused an ImagePullBackOff | Not re-run (Chapter 15) |
 
 Two statements in the labs index are now out of date. It describes `SympoziumInstance` objects in the agent manifests, and that resource type no longer ships with the chart. And its conventions describe *"observed 0.10.38 behavior"*, three upgrades ago.
 
 ## Appendix F — A glossary for the boardroom
 
-- **Agent** (Sympozium) — an AI assistant declared as a Kubernetes object: its model, its tools, its policy, and its briefing, all in one reviewable file.
-- **AgentRun** — one piece of work given to an agent, recorded as an object with its result, its token usage and its duration.
-- **Agentic control plane** — software that lets AI agents observe and operate infrastructure through the same permissions, policies and audit trail as people.
-- **Air-gapped** — able to run with no connection to the internet.
-- **Ambient mesh** — Istio's service-mesh design with no proxy inside each application; a shared component on each machine handles encryption and identity.
-- **CAPK** — the Cluster API provider for KubeVirt: the plug-in that lets the cluster factory build machines as virtual machines.
-- **CDI** (Containerized Data Importer) — the KubeVirt companion that imports and prepares virtual-machine disk images.
-- **Cluster API (CAPI)** — open-source software that uses one Kubernetes cluster to build and maintain others from written declarations.
-- **Container** — a packaged application with everything it needs to run, lighter than a virtual machine because it shares the host's operating system.
-- **Control plane** — the part of a Kubernetes cluster that decides what should run where; the cluster's brain.
-- **Declaration and reconciliation** — writing down what should exist, and software continuously making reality match it.
-- **Depreciation** — spreading the cost of hardware over its useful life; the landlords themselves disagree on whether a server lasts five years or six.
-- **East-west gateway** — the door one cluster's mesh uses to reach another's, carrying encrypted, identity-bearing traffic between them.
-- **Egress** — traffic leaving a system; also the fee some providers charge for data leaving them.
-- **Front door** — in on-demand mode, the address users and agents are given instead of the cluster's own. It passes traffic through when the cluster is up, builds the cluster when it is not, and counts what passes through as use.
-- **Gateway API** — the Kubernetes standard for declaring how traffic enters and moves between services, with ownership split between platform and application teams.
-- **Golden image** — a pre-built machine image with everything a cluster node needs baked in, so nothing is downloaded at boot.
-- **Istio** — the open-source service mesh this platform uses.
-- **k3s** — a small, single-binary distribution of Kubernetes.
-- **Kind** — "Kubernetes in Docker": complete Kubernetes clusters running as containers on one machine; used here as the workstation's data centre.
-- **KubeVirt** — open-source software that runs virtual machines as Kubernetes objects, beside containers.
-- **Kubernetes** — the open-source system that runs and manages containers across many machines.
-- **Local-LLM-first** — the rule that AI models run on hardware the organization controls, with hosted models used only where explicitly allowed.
-- **Management cluster / workload cluster** — the factory, and the clusters it builds.
-- **MetalLB** — software that gives Kubernetes Services real network addresses on ordinary networks.
-- **mTLS** (mutual TLS) — encryption in which *both* sides prove their identity, not just the server.
-- **NetworkPolicy** — a Kubernetes rule stating which workloads may talk to which, enforced by the network layer.
-- **Ollama** — the open-source server that runs AI models on the platform's own GPU.
-- **On-demand mode** — the platform's default since 13 October: no cluster exists while nobody uses it, the first access builds one, and an hour without use deletes it. The opposite trade to a warm standby.
-- **Repatriation** — moving workloads from a rented cloud back onto infrastructure the organization owns.
-- **ServiceEntry** — an Istio record that tells the mesh about a service outside it; the "before" picture of cross-cluster discovery.
-- **SkillPack** — a bundle of tools an agent may use, with the permissions those tools need.
-- **Sovereign cloud** — infrastructure whose data, technology and operations stay under the control of the organization and the jurisdiction it chooses.
-- **SPIFFE identity** — a standard, cryptographically verifiable name for a workload, such as `spiffe://cluster.local/ns/demo-apps/sa/trusted`.
-- **Switching charges** — fees for moving to another provider; banned in the EU from 12 January 2027 under the Data Act.
-- **Token** — the unit AI models read and write — roughly a short word — and the unit most AI is metered and billed in.
-- **Total cost of ownership (TCO)** — the full cost of an option over its life: purchase, operation, people, and exit.
-- **Waypoint** — an optional proxy that adds request-level rules (paths, methods, identities) to an ambient mesh, one per namespace.
-- **Warm standby** — a pre-built spare kept running so it can be handed over instantly; fast, but it holds capacity idle.
-- **ztunnel** — the ambient mesh's per-machine component: it encrypts traffic and carries identities, but sees connections, not individual requests.
+- **Agent** (Sympozium): an AI assistant declared as a Kubernetes object: its model, its tools, its policy, and its briefing, all in one reviewable file.
+- **AgentRun**: one piece of work given to an agent, recorded as an object with its result, its token usage and its duration.
+- **Agentic control plane**: software that lets AI agents observe and operate infrastructure through the same permissions, policies and audit trail as people.
+- **Air-gapped**: able to run with no connection to the internet.
+- **Ambient mesh**: Istio's service-mesh design with no proxy inside each application; a shared component on each machine handles encryption and identity.
+- **CAPK**: the Cluster API provider for KubeVirt: the plug-in that lets the cluster factory build machines as virtual machines.
+- **CDI** (Containerized Data Importer): the KubeVirt companion that imports and prepares virtual-machine disk images.
+- **Cluster API (CAPI)**: open-source software that uses one Kubernetes cluster to build and maintain others from written declarations.
+- **Container**: a packaged application with everything it needs to run, lighter than a virtual machine because it shares the host's operating system.
+- **Control plane**: the part of a Kubernetes cluster that decides what should run where; the cluster's brain.
+- **Declaration and reconciliation**: writing down what should exist, and software continuously making reality match it.
+- **Depreciation**: spreading the cost of hardware over its useful life; the landlords themselves disagree on whether a server lasts five years or six.
+- **East-west gateway**: the door one cluster's mesh uses to reach another's, carrying encrypted, identity-bearing traffic between them.
+- **Egress**: traffic leaving a system; also the fee some providers charge for data leaving them.
+- **Front door**: in on-demand mode, the address users and agents are given instead of the cluster's own. It passes traffic through when the cluster is up, builds the cluster when it is not, and counts what passes through as use.
+- **Gateway API**: the Kubernetes standard for declaring how traffic enters and moves between services, with ownership split between platform and application teams.
+- **Golden image**: a pre-built machine image with everything a cluster node needs baked in, so nothing is downloaded at boot.
+- **Istio**: the open-source service mesh this platform uses.
+- **k3s**: a small, single-binary distribution of Kubernetes.
+- **Kind**: "Kubernetes in Docker": complete Kubernetes clusters running as containers on one machine; used here as the workstation's data centre.
+- **KubeVirt**: open-source software that runs virtual machines as Kubernetes objects, beside containers.
+- **Kubernetes**: the open-source system that runs and manages containers across many machines.
+- **Local-LLM-first**: the rule that AI models run on hardware the organization controls, with hosted models used only where explicitly allowed.
+- **Management cluster / workload cluster**: the factory, and the clusters it builds.
+- **MetalLB**: software that gives Kubernetes Services real network addresses on ordinary networks.
+- **mTLS** (mutual TLS): encryption in which *both* sides prove their identity, not just the server.
+- **NetworkPolicy**: a Kubernetes rule stating which workloads may talk to which, enforced by the network layer.
+- **Ollama**: the open-source server that runs AI models on the platform's own GPU.
+- **On-demand mode**: the platform's default since 13 October: no cluster exists while nobody uses it, the first access builds one, and an hour without use deletes it. The opposite trade to a warm standby.
+- **Repatriation**: moving workloads from a rented cloud back onto infrastructure the organization owns.
+- **ServiceEntry**: an Istio record that tells the mesh about a service outside it; the "before" picture of cross-cluster discovery.
+- **SkillPack**: a bundle of tools an agent may use, with the permissions those tools need.
+- **Sovereign cloud**: infrastructure whose data, technology and operations stay under the control of the organization and the jurisdiction it chooses.
+- **SPIFFE identity**: a standard, cryptographically verifiable name for a workload, such as `spiffe://cluster.local/ns/demo-apps/sa/trusted`.
+- **Switching charges**: fees for moving to another provider; banned in the EU from 12 January 2027 under the Data Act.
+- **Token**: the unit AI models read and write (roughly a short word) and the unit most AI is metered and billed in.
+- **Total cost of ownership (TCO)**: the full cost of an option over its life: purchase, operation, people, and exit.
+- **Waypoint**: an optional proxy that adds request-level rules (paths, methods, identities) to an ambient mesh, one per namespace.
+- **Warm standby**: a pre-built spare kept running so it can be handed over instantly; fast, but it holds capacity idle.
+- **ztunnel**: the ambient mesh's per-machine component: it encrypts traffic and carries identities, but sees connections, not individual requests.
 
 ## Appendix G — Key files, quoted
 
 *Read from the companion repository on 18 September 2026, branch `upgrade/k8s-1.37-istio-1.31-sympozium-0.10.75`.*
 
-The chapters' **Open the repo** blocks point at files in the companion repository. Readers who do not have it should not have to take the book's word for what those files say, so the load-bearing ones are reproduced here, verbatim, each captioned with its path.
+The chapters' Open the repo blocks point at files in the companion repository. Readers who do not have it should not have to take the book's word for what those files say, so the load-bearing ones are reproduced here, verbatim, each captioned with its path.
 
-Two conventions. Where a file is long, an excerpt is shown and the elision is marked `# …`; nothing inside a quoted block is paraphrased or tidied. And where an SSH public key appears in a committed manifest, it is elided as `[public key elided]` — the key is real, and it is in the repository, but it is the author's and not the reader's business.
+Two conventions. Where a file is long, an excerpt is shown and the elision is marked `# …`; nothing inside a quoted block is paraphrased or tidied. And where an SSH public key appears in a committed manifest, it is elided as `[public key elided]`; the key is real, and it is in the repository, but it is the author's and not the reader's business.
 
 ### G.1 The warm cluster manifest — seven objects
 
@@ -552,7 +552,7 @@ spec:
                   name: systemdisk
 ```
 
-And the worker's static bootstrap — the object that lets the worker boot beside the control plane rather than behind it (Chapter 8):
+And the worker's static bootstrap, the object that lets the worker boot beside the control plane rather than behind it (Chapter 8):
 
 ```yaml
 # 03-target-cluster/target-cluster-warm.yaml (excerpt — object 5 of 7)
@@ -624,7 +624,7 @@ Chapter 8's headline: two configuration lines cut the build from 50.0 to 34.5 se
       - "echo 'advertise-address: 172.18.255.215' >> /etc/rancher/k3s/config.yaml"
 ```
 
-The same file also carries the ghost node of Chapter 7 — the leftover `Node` object baked into the image, and the asynchronous cleanup whose lateness let a stopwatch stop early:
+The same file also carries the ghost node of Chapter 7, the leftover `Node` object baked into the image, and the asynchronous cleanup whose lateness let a stopwatch stop early:
 
 ```yaml
 # 03-target-cluster/target-cluster-warm.yaml (excerpt — KThreesControlPlane.postK3sCommands)
@@ -636,7 +636,7 @@ The same file also carries the ghost node of Chapter 7 — the leftover `Node` o
 
 ### G.3 `supportContainerResources` — the second one-line fix
 
-Chapter 8's second fix, worth 8.2 seconds on every cluster build, and the one that is cluster state rather than repository state — which is why Chapter 19 found it missing after the rebuild.
+Chapter 8's second fix, worth 8.2 seconds on every cluster build, and the one that is cluster state rather than repository state, which is why Chapter 19 found it missing after the rebuild.
 
 ```bash
 # scripts/configure-kubevirt-perf.sh (excerpt)
@@ -650,7 +650,7 @@ Chapter 8's second fix, worth 8.2 seconds on every cluster build, and the one th
 
 ### G.4 Two ways to count a failover
 
-Chapter 11's sharpest finding is a comparison, so both sides belong here. First, the demonstration script — which counts any non-empty response body as a success, and therefore prints `success=20 failed=0` when both clusters are down:
+Chapter 11's sharpest finding is a comparison, so both sides belong here. First, the demonstration script, which counts any non-empty response body as a success, and therefore prints `success=20 failed=0` when both clusters are down:
 
 ```bash
 # 07-istio-advanced/act3-multicluster/run.sh (excerpt)
@@ -670,7 +670,7 @@ else
 fi
 ```
 
-And the web console, checking the same thing correctly — on the status code:
+And the web console, checking the same thing correctly, on the status code:
 
 ```go
 // ui/backend/handlers/cross_cluster.go (excerpt)
@@ -734,7 +734,7 @@ spec:
 
 ### G.6 An agent as a Kubernetes object
 
-Chapter 13's central claim is that an agent is an object like any other. This is one, whole — model, endpoint, tools, policy, and the briefing it is given.
+Chapter 13's central claim is that an agent is an object like any other. This is one, whole: model, endpoint, tools, policy, and the briefing it is given.
 
 ```yaml
 # 06-sympozium/cluster2-agent.yaml (excerpt — the Agent object)
@@ -774,7 +774,7 @@ spec:
       Always use full resource names (virtualmachines, virtualmachineinstances, clusters, machines). Read-only unless the user explicitly approves a change.
 ```
 
-Read that briefing against Chapter 19. It describes `cluster1` as running `httpbin/sleep` — which was true before the September rebuild and is not true now. The agent is told a fact about its own environment that has expired, and nothing in the platform notices.
+Read that briefing against Chapter 19. It describes `cluster1` as running `httpbin/sleep`, which was true before the September rebuild and is not true now. The agent is told a fact about its own environment that has expired, and nothing in the platform notices.
 
 ### G.7 The documented knob that controlled nothing
 
@@ -796,7 +796,7 @@ Chapter 19's most quotable find. The outer variable, with the warning added afte
 K3S_VERSION="${K3S_VERSION:-v1.37.0+k3s1}"
 ```
 
-And the literal that actually reaches the machine, a hundred lines below it. The `<< 'CLOUDINIT'` — note the quotes — is what makes the block above inert: a quoted heredoc expands nothing.
+And the literal that actually reaches the machine, a hundred lines below it. The `<< 'CLOUDINIT'` (note the quotes) is what makes the block above inert: a quoted heredoc expands nothing.
 
 ```bash
 # bake-common.sh (excerpt — the embedded cloud-init content)
@@ -817,7 +817,7 @@ Two assignments of one name, in one file, a hundred lines apart. Setting the doc
 
 ### G.8 The dead image, and the patch that survives a rebuild
 
-Chapter 19's first real obstacle, and the fix that now runs automatically — quoted with its comment, because the comment records the uncertainty honestly rather than claiming a clean diagnosis.
+Chapter 19's first real obstacle, and the fix that now runs automatically, quoted with its comment, because the comment records the uncertainty rather than claiming a clean diagnosis.
 
 ```bash
 # 02-capi-init/init-management-cluster.sh (excerpt)
@@ -872,7 +872,7 @@ The book draws on three kinds of source, and they are not equally checkable. Thi
 
 ### H.1 The companion repository
 
-The **Build log** sections come from the platform repository, `sovereign_cloud`. It is the only source a reader can run. Every build-log claim names the file or command behind it in that chapter's **Open the repo** block, and the load-bearing files are quoted in Appendix G.
+The Build log sections come from the platform repository, `sovereign_cloud`. It is the only source a reader can run. Every build-log claim names the file or command behind it in that chapter's Open the repo block, and the load-bearing files are quoted in Appendix G.
 
 One caveat, recorded in Chapter 19's draft notes: most of the material this book cites lives on the working branch `upgrade/k8s-1.37-istio-1.31-sympozium-0.10.75`, not on `main`. A reader who clones the default branch will not find much of it.
 
@@ -883,29 +883,29 @@ Four items are the author's own briefing material. They are described here rathe
 | Referred to in the book as | What it is |
 |---|---|
 | **The strategy deck** | *Reclaiming Margins with Sovereign Cloud*, a strategic briefing deck dated February 2026, in five chapters. Parts I and V adapt its argument; Chapter 20 takes its TCO slide apart. None of its figures carries a source, and the book says so each time it quotes one. |
-| **The sovereign-cloud flyer** | A one-page campaign flyer, version 2, unbranded — six promises and a *"Save $Millions — Creating a Cloud Owning Culture"* band. The epilogue reads it claim by claim. A separate version of the same flyer carries a real company's branding; the book does not quote that one, and does not name the company. |
+| **The sovereign-cloud flyer** | A one-page campaign flyer, version 2, unbranded: six promises and a *"Save $Millions — Creating a Cloud Owning Culture"* band. The epilogue reads it claim by claim. A separate version of the same flyer carries a real company's branding; the book does not quote that one, and does not name the company. |
 | **The recorded factory demonstration** | A screen recording, 8 minutes 56 seconds, of the cluster-provisioning path in Chapters 4 and 5. Used only as a source of stills. |
 | **The recorded agent demonstration** | A screen recording, 2 minutes 50 seconds, of the agent console in Chapter 13. Used only as a source of stills. |
 
-The cross-cluster mind map in Chapter 10 was previously cited from this material as well. It is in the repository, at `05-istio/cross-cluster-mindmap.html`, and the book now cites it there. The briefing copy is byte-identical, which is exactly Chapter 10's point: a diagram duplicated into two places goes stale in both.
+The cross-cluster mind map in Chapter 10 was previously cited from this material as well. It is in the repository, at `05-istio/cross-cluster-mindmap.html`, and the book now cites it there. The briefing copy is byte-identical, which is Chapter 10's point: a diagram duplicated into two places goes stale in both.
 
 ### H.3 The public record
 
 **Public record** sections cite published, checkable sources: the Andreessen Horowitz cloud-cost paper (2021), Dropbox's 2018 IPO filing, 37signals' published cloud-exit accounts, Gartner's public-cloud spending forecast, Flexera's annual cloud reports, the EU Data Act, the AT&T/Broadcom litigation coverage, Grand View Research's sovereign-cloud market sizing, and the hyperscalers' own server-depreciation disclosures. Each is named where it is used, with its date.
 
-Their verification status, as re-checked on **18 September 2026**:
+Their verification status, as re-checked on 18 September 2026:
 
 | Source | Status |
 |---|---|
-| Andreessen Horowitz, *The Cost of Cloud, a Trillion-Dollar Paradox* | **Verified against the article itself** — date (27 May 2021), authors, the 50%-of-cost-of-revenue benchmark, the one-third-to-one-half repatriation figure, and the $100B / >$500B market-value estimates all confirmed as quoted |
-| 37signals, *Our cloud exit savings will now top ten million over five years* | **Verified against the post itself** — date (17 October 2024), $3.2M/year run rate, $1.3M, about $700,000 of servers, "well over ten million dollars over five years", and the "no hidden dragons" sentence all confirmed as quoted |
+| Andreessen Horowitz, *The Cost of Cloud, a Trillion-Dollar Paradox* | **Verified against the article itself**: date (27 May 2021), authors, the 50%-of-cost-of-revenue benchmark, the one-third-to-one-half repatriation figure, and the $100B / >$500B market-value estimates all confirmed as quoted |
+| 37signals, *Our cloud exit savings will now top ten million over five years* | **Verified against the post itself**: date (17 October 2024), $3.2M/year run rate, $1.3M, about $700,000 of servers, "well over ten million dollars over five years", and the "no hidden dragons" sentence all confirmed as quoted |
 | EU Data Act, Regulation (EU) 2023/2854 | **Partly verified, and one error corrected.** In force 11 January 2024; obligations applicable 12 September 2025; charges withdrawn 12 January 2027. An earlier draft misread the in-force date as the date cost-only charging began (Chapter 2). Still to verify against the EUR-Lex text rather than commentary, and to have counsel review |
-| Gartner, worldwide public cloud end-user spending forecast for 2025 | **Not verified** — the press release returns HTTP 403 to direct retrieval. The $723.4B figure comes from the citation as previously recorded. Confirm before publication |
-| Dropbox 2018 IPO filing ($74.6M Infrastructure Optimization saving) | **Not re-verified** — currently cited via secondary coverage. Cite the S-1 directly |
-| Flexera annual cloud reports (29% waste, 85%) | **Not re-verified this pass** — URLs recorded in the prologue's draft notes |
-| AT&T / Broadcom litigation and settlement | **Not re-verified** — trade-press coverage only. Cite the court filing if possible |
-| Grand View Research, sovereign-cloud market sizing | **Not verified** — the report page returned HTTP 403 when attempted; figures come from a search-result summary |
-| Hyperscaler server-depreciation disclosures (Microsoft FY2022, Alphabet 2023, Amazon Feb 2025) | **Not verified** — secondary coverage summarising filings. Cite the 10-K/10-Q text |
-| GDPR, Schrems II, CLOUD Act, India DPDP Act | **Not verified** — stated from general knowledge. Have counsel review (Chapter 3) |
+| Gartner, worldwide public cloud end-user spending forecast for 2025 | **Not verified**: the press release returns HTTP 403 to direct retrieval. The $723.4B figure comes from the citation as previously recorded. Confirm before publication |
+| Dropbox 2018 IPO filing ($74.6M Infrastructure Optimization saving) | **Not re-verified**: currently cited via secondary coverage. Cite the S-1 directly |
+| Flexera annual cloud reports (29% waste, 85%) | **Not re-verified this pass**: URLs recorded in the prologue's draft notes |
+| AT&T / Broadcom litigation and settlement | **Not re-verified**: trade-press coverage only. Cite the court filing if possible |
+| Grand View Research, sovereign-cloud market sizing | **Not verified**: the report page returned HTTP 403 when attempted; figures come from a search-result summary |
+| Hyperscaler server-depreciation disclosures (Microsoft FY2022, Alphabet 2023, Amazon Feb 2025) | **Not verified**: secondary coverage summarising filings. Cite the 10-K/10-Q text |
+| GDPR, Schrems II, CLOUD Act, India DPDP Act | **Not verified**: stated from general knowledge. Have counsel review (Chapter 3) |
 
 A search summary or a news report is not the filing it describes, and every row above marked *not verified* is a row where the book is currently trusting one.

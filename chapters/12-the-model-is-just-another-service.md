@@ -10,7 +10,7 @@ Anita had the board pack open at the page headed *Artificial intelligence*. It a
 
 "This quarter we answer them with a screen, not a paragraph," she said.
 
-Vikram put the console on the wall. "Every model call goes through an AI gateway now. Same as any other service in the mesh — it gets policy, and it gets measured. And the visual mode shows the whole estate, live."
+Vikram put the console on the wall. "Every model call goes through an AI gateway now. Same as any other service in the mesh: it gets policy, and it gets measured. And the visual mode shows the whole estate, live."
 
 "Then tomorrow I can say every model call passes one control point, and the board can watch the traffic on that screen."
 
@@ -24,9 +24,9 @@ Anita looked at the screen for a while. It was full of green. "Before I say it t
 
 *Build log · 21 August 2026*
 
-Act 4 of `07-istio-advanced/` is the one its README calls Istio's headline feature for this release: an **AI gateway**.
+Act 4 of `07-istio-advanced/` is the one its README calls Istio's headline feature for this release: an AI gateway.
 
-It uses the same Gateway API object as Chapter 11's front door, with one field changed. `gatewayClassName: istio-agentgateway` swaps the general-purpose proxy for **agentgateway**, *"a proxy purpose-built for AI/agent traffic."* The class is experimental and has to be switched on when Istio is installed, one more day-one decision. The gateway takes the address `172.18.255.203`, and one route sends everything it receives to the models.
+It uses the same Gateway API object as Chapter 11's front door, with one field changed. `gatewayClassName: istio-agentgateway` swaps the general-purpose proxy for agentgateway, *"a proxy purpose-built for AI/agent traffic."* The class is experimental and has to be switched on when Istio is installed, one more day-one decision. The gateway takes the address `172.18.255.203`, and one route sends everything it receives to the models.
 
 The models are not in the cluster. They run on the workstation's own GPU, under Ollama, and the cluster reaches them through a shim: a Service with a hand-written endpoint pointing at the host, `172.18.0.1`. This is Chapter 10's pattern, used here on purpose, because keeping models off the cluster *"keeps ~4GB of RAM per replica free."*
 
@@ -51,7 +51,7 @@ The more useful question is what the extra hop costs. With `qwen2.5:7b` already 
 
 The gateway adds nothing measurable. The small difference in its favour is noise, not speed.
 
-Streaming — the way the agents actually receive answers, a token at a time — passed through intact. A request to count to twenty arrived as 51 chunks by both paths, with the first byte after 0.163 seconds direct and 0.171 seconds through the gateway.
+Streaming (the way the agents actually receive answers, a token at a time) passed through intact. A request to count to twenty arrived as 51 chunks by both paths, with the first byte after 0.163 seconds direct and 0.171 seconds through the gateway.
 
 So the first claim holds, and it is good news. Putting a control point in front of the models costs nothing a user would notice.
 
@@ -62,10 +62,10 @@ On 17 September there was no authorization policy of any kind in the gateway's n
 | Request through the gateway | Result |
 |---|---|
 | `GET /api/version` | `200` |
-| `GET /api/ps` — which model is loaded right now | `200` |
-| `POST /api/show` — a model's full configuration | `200` |
+| `GET /api/ps`: which model is loaded right now | `200` |
+| `POST /api/show`: a model's full configuration | `200` |
 
-The route forwards every path, so Ollama's administrative endpoints — pulling new models, deleting models, creating them — are behind the same route. Those were deliberately not called.
+The route forwards every path, so Ollama's administrative endpoints (pulling new models, deleting models, creating them) are behind the same route. Those were deliberately not called.
 
 The gateway is also not a mesh workload in the way the echo services are. Its pod carries the label `istio.io/dataplane-mode=none`, and the hop from the gateway to the model is plain HTTP to the host, which no mesh can enrol. Compare the agent platform's own serving endpoints: Chapter 11's verification script cannot even check them without first fetching a bearer token.
 
@@ -75,11 +75,11 @@ The gateway did not create this exposure. Ollama on the host listens on every in
 
 Chapter 11's verification script and the console's Observability panel both judge "is telemetry flowing?" the same way: the number of `istio_requests_total` series in Prometheus. On 17 September the panel reported 16 series, labelled `source: live`.
 
-About forty requests had just been sent through the AI gateway. Not one of those sixteen series mentioned the gateway or the model backend. Every series came from Act 1's front door or Act 2's waypoint — including, as it happens, the `503`s from Chapter 11's failover experiments. The per-node mesh component recorded nothing either: no connection metrics had the gateway as their source.
+About forty requests had just been sent through the AI gateway. Not one of those sixteen series mentioned the gateway or the model backend. Every series came from Act 1's front door or Act 2's waypoint, including, as it happens, the `503`s from Chapter 11's failover experiments. The per-node mesh component recorded nothing either: no connection metrics had the gateway as their source.
 
-Kiali, the mesh map from Act 5, agreed. Its graph for the last hour had **0 nodes and 0 edges** for `ai-gateway`. For `demo-apps`, it had 10 nodes and 14 edges.
+Kiali, the mesh map from Act 5, agreed. Its graph for the last hour had 0 nodes and 0 edges for `ai-gateway`. For `demo-apps`, it had 10 nodes and 14 edges.
 
-The gateway does keep its own count. Prometheus was scraping it successfully, and a family of `agentgateway_*` metrics recorded requests by method, status, route and backend. The problem is what they omit: there is **no model name and no token count**. Those are the two dimensions that turn a request count into a cost. And nothing reads these metrics — not the console panel, not Kiali, not the verification script.
+The gateway does keep its own count. Prometheus was scraping it successfully, and a family of `agentgateway_*` metrics recorded requests by method, status, route and backend. The problem is what they omit: there is no model name and no token count. Those are the two dimensions that turn a request count into a cost. And nothing reads these metrics: not the console panel, not Kiali, not the verification script.
 
 So the model traffic is measured, but in a metric nobody displays, and without the two labels that would answer the board's second question.
 
@@ -95,7 +95,7 @@ baseURL: http://host-ollama.sympozium-system.svc.cluster.local:11434/v1
 
 That is a second shim, on cluster2, going straight to the host. The AI gateway is on cluster1. None of the three agents sends a single request through it. The comment in the gateway's route file was carefully worded: the endpoint the agents speak *"is reachable through the mesh."* Reachable, yes. Reached, no.
 
-The act's own check even gets in the agents' way. By default it asks a different model, `qwen3.5:4b`. The GPU in this workstation holds one model at a time (Chapter 9). On 17 September the act's single completion took 8.2 seconds, reasoned through 556 characters of hidden thinking before replying `ok`, and evicted `qwen2.5:7b` — the model two of the agents use. Putting it back cost a cold load of 3.30 seconds, which the next agent request would have paid.
+The act's own check even gets in the agents' way. By default it asks a different model, `qwen3.5:4b`. The GPU in this workstation holds one model at a time (Chapter 9). On 17 September the act's single completion took 8.2 seconds, reasoned through 556 characters of hidden thinking before replying `ok`, and evicted `qwen2.5:7b`, the model two of the agents use. Putting it back cost a cold load of 3.30 seconds, which the next agent request would have paid.
 
 For a CxO, this is the chapter's central finding. The governance layer for AI exists, and it works. It stands *beside* the AI fleet, not in front of it.
 
@@ -105,9 +105,9 @@ Act 4 has a second tier, and it comes with the most candid passage in the reposi
 
 > *HONEST LIMITATION, worth saying out loud on stage: the EPP schedules on KV-cache utilization and queue depth, which vLLM and Triton export and Ollama does NOT. What follows demonstrates the routing API surface, not genuine load-aware scheduling.*
 
-Tier 2 is the Gateway API **Inference Extension**. It groups model servers into a pool and picks a server for each request based on how busy each one is. The console repeats the limitation in an amber box. It is true: Ollama does not publish those load figures.
+Tier 2 is the Gateway API Inference Extension. It groups model servers into a pool and picks a server for each request based on how busy each one is. The console repeats the limitation in an amber box. It is true: Ollama does not publish those load figures.
 
-But Tier 2 never ran. The Inference Extension was not installed on either cluster. Its installer script and its manifest are referenced by nothing — not the act, not the Makefile, not the demo runner. The act checks whether the extension exists, finds it missing, prints the limitation, and moves on.
+But Tier 2 never ran. The Inference Extension was not installed on either cluster. Its installer script and its manifest are referenced by nothing: not the act, not the Makefile, not the demo runner. The act checks whether the extension exists, finds it missing, prints the limitation, and moves on.
 
 And the manifest could not have been applied. Checked against the schemas in the extension version its own installer pins (v1.0.1):
 
@@ -122,7 +122,7 @@ The limitation is real, but it is a limit the demo would only have reached after
 
 *Build log · 21 August and 17 September 2026*
 
-Act 5 installs **Kiali**, the mesh map, and **Prometheus**, which stores its metrics, on cluster1. The act states a principle this book would sign: *"A Kiali screenshot is not evidence; the metric count is."* The console's Observability panel follows it, showing the series count rather than just whether the pods are up — because *"a Ready pod alone does not mean telemetry is flowing."*
+Act 5 installs Kiali, the mesh map, and Prometheus, which stores its metrics, on cluster1. The act states a principle this book would sign: *"A Kiali screenshot is not evidence; the metric count is."* The console's Observability panel follows it, showing the series count rather than just whether the pods are up, because *"a Ready pod alone does not mean telemetry is flowing."*
 
 Three facts about that stage belong in front of a board:
 
@@ -142,9 +142,9 @@ Fourteen of those nodes do not exist:
 - In cluster2, the proxy on `.216`.
 - In the target cluster, the whole Istio installation and sample application: `istiod`, two ztunnels, `nginx`, its NodePort, its pod, `sleep`, and the ServiceEntry back to cluster1.
 
-That is Chapter 10's March picture. The graph showed thirteen of the fourteen as **healthy**. The one exception is a ztunnel marked `error` with the note *"Not Ready"*, typed into the source code. The worker virtual machine appeared as `degraded`, also typed in. The real worker was `Running` and ready.
+That is Chapter 10's March picture. The graph showed thirteen of the fourteen as healthy. The one exception is a ztunnel marked `error` with the note *"Not Ready"*, typed into the source code. The worker virtual machine appeared as `degraded`, also typed in. The real worker was `Running` and ready.
 
-The mechanism is simple, and it is worth understanding because it is so common. The handler starts from a fixed drawing and tries three live lookups. It labels the result `live` if none of those lookups *returns an error*:
+The mechanism is simple, and it is common. The handler starts from a fixed drawing and tries three live lookups. It labels the result `live` if none of those lookups *returns an error*:
 
 - **Cluster2's node list** succeeded, and correctly updated one node.
 - **The virtual machines** were found, but they are matched to the drawing by exact name: `target-cluster-cp` and `target-cluster-worker`. The real machines are `target-cluster-cp-s9j8h` and `target-cluster-workers-rz9xt-m5x6z`. Nothing matched, so nothing changed.
@@ -162,7 +162,7 @@ For a CxO, the lesson is general. *Live* on a screen is a claim about the plumbi
 
 Vikram's answers fitted on one side of a page. Anita read them out loud, one at a time.
 
-"Who can use the models: anyone who can reach the network. What it costs: the gateway counts requests, but not which model and not tokens. How much of our AI traffic goes through the gateway: none of it — the agents go around. And the screen." She looked up. "Fourteen of the things on that map don't exist."
+"Who can use the models: anyone who can reach the network. What it costs: the gateway counts requests, but not which model and not tokens. How much of our AI traffic goes through the gateway: none of it, because the agents go around. And the screen." She looked up. "Fourteen of the things on that map don't exist."
 
 "Thirteen of them are drawn green."
 
@@ -174,7 +174,7 @@ She was quiet for a moment. "The design is right," she said at last. "A model *i
 
 ![Topology panel badged LIVE: seven solid nodes and fourteen dashed ones, with two causes annotated.](../figures/fig-12-2-phantom-topology.svg)
 
-*Figure 12.2 — A view labelled "live", drawing fourteen things that do not exist.*
+*Figure 12.2: A view labelled "live", drawing fourteen things that do not exist.*
 
 ## The ledger
 
@@ -185,17 +185,17 @@ She was quiet for a moment. "The design is right," she said at last. "A model *i
 
 ## Ask your team
 
-1. **What share of our AI calls passes through the control point we show the board — and which calls go around it?**
+1. **What share of our AI calls passes through the control point we show the board, and which calls go around it?**
 2. **Can we say, per model, how many tokens we used last month, and from which system?**
-3. **On our operations screens, what does "live" actually mean — and what would the screen show if the thing it draws were deleted?**
+3. **On our operations screens, what does "live" actually mean, and what would the screen show if the thing it draws were deleted?**
 
 ## Open the repo
 
-- `07-istio-advanced/act4-ai-gateway/01-agentgateway.yaml`, `00-host-ollama.yaml`, and `run.sh` — the gateway, the shim, the claim, and the honest limitation.
-- `07-istio-advanced/act4-ai-gateway/02-inference-pool.yaml` and `install-inference-ext.sh` — compare against the v1.0.1 CRD schemas.
-- `06-sympozium/cluster2-agent.yaml` (and the other agent manifests) — `baseURL`, where the agents' model traffic really goes.
-- `07-istio-advanced/act5-observability/run.sh` — the stage, and where it is downloaded from.
-- `ui/backend/handlers/mesh.go` — the fixed drawing, `vmNodeID`, and `applyTargetOverlay`.
-- `ui/backend/handlers/istio.go` — `HandleIstioAIGateway` and `HandleIstioObservability`, the panels that do read live state.
-- `curl -s localhost:8080/api/v1/mesh/topology` with the console backend running — the graph, node by node.
-- Prometheus query `agentgateway_requests_total` — the metric that counts model traffic, and the labels it lacks.
+- `07-istio-advanced/act4-ai-gateway/01-agentgateway.yaml`, `00-host-ollama.yaml`, and `run.sh`: the gateway, the shim, the claim, and the stated limitation.
+- `07-istio-advanced/act4-ai-gateway/02-inference-pool.yaml` and `install-inference-ext.sh`: compare against the v1.0.1 CRD schemas.
+- `06-sympozium/cluster2-agent.yaml` (and the other agent manifests): `baseURL`, where the agents' model traffic really goes.
+- `07-istio-advanced/act5-observability/run.sh`: the stage, and where it is downloaded from.
+- `ui/backend/handlers/mesh.go`: the fixed drawing, `vmNodeID`, and `applyTargetOverlay`.
+- `ui/backend/handlers/istio.go`: `HandleIstioAIGateway` and `HandleIstioObservability`, the panels that do read live state.
+- `curl -s localhost:8080/api/v1/mesh/topology` with the console backend running: the graph, node by node.
+- Prometheus query `agentgateway_requests_total`: the metric that counts model traffic, and the labels it lacks.

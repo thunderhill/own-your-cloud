@@ -410,7 +410,7 @@ td strong { color: var(--accent); font-weight: 600; }
 
 <p class="dateline dateline-fiction">Meridian · a Friday in December 2025 · the procurement review</p>
 <p>The tender was for a public-sector client, and Meridian's bid team had been confident until they reached section eleven.</p>
-<p>Section eleven asked where the client's data would be processed. That was a question Meridian had answered many times. It then asked where <em>derived</em> data would be processed: logs, support tickets, configuration, and — a new line this year — <em>"any content submitted to artificial-intelligence services, including prompts and outputs."</em> All of it had to stay within the country, under operators subject to its law.</p>
+<p>Section eleven asked where the client's data would be processed. That was a question Meridian had answered many times. It then asked where <em>derived</em> data would be processed: logs, support tickets, configuration, and, a new line this year: <em>"any content submitted to artificial-intelligence services, including prompts and outputs."</em> All of it had to stay within the country, under operators subject to its law.</p>
 <p>The head of the bid team brought the question to Anita. "Our service desk has an AI assistant now," he said. "It reads tickets and logs to suggest fixes. Where does it send them?"</p>
 <p>Anita knew the answer before Vikram confirmed it. The assistant called a model hosted by a foreign provider, in a region outside the country. The tickets and logs went with every call.</p>
 <p>"It's the most useful thing we've deployed this year," Vikram said. "It's also the most complete map of our operations anyone has ever built, and we're mailing it abroad a paragraph at a time."</p>
@@ -419,9 +419,9 @@ td strong { color: var(--accent); font-weight: 600; }
 <p class="dateline dateline-public">Briefing · February 2026</p>
 <p>The strategy deck divides sovereignty into three pillars, and the division is the most useful thing in its third chapter:</p>
 <ul>
-<li><strong>Data sovereignty</strong> — <em>"Data resides within specific national or regional borders, complying with local laws (GDPR, data localization). Organizations retain legal jurisdiction over their data."</em></li>
-<li><strong>Technical sovereignty</strong> — <em>"Control over infrastructure, software, and hardware technology stacks. Freedom to customize, optimize, and innovate without vendor-imposed limitations."</em></li>
-<li><strong>Operational sovereignty</strong> — <em>"Transparency and control over cloud operations. Customer-managed encryption keys, geo-fencing, isolated data centers, and complete operational autonomy."</em></li>
+<li><strong>Data sovereignty</strong>: <em>"Data resides within specific national or regional borders, complying with local laws (GDPR, data localization). Organizations retain legal jurisdiction over their data."</em></li>
+<li><strong>Technical sovereignty</strong>: <em>"Control over infrastructure, software, and hardware technology stacks. Freedom to customize, optimize, and innovate without vendor-imposed limitations."</em></li>
+<li><strong>Operational sovereignty</strong>: <em>"Transparency and control over cloud operations. Customer-managed encryption keys, geo-fencing, isolated data centers, and complete operational autonomy."</em></li>
 </ul>
 <p>The distinction matters because the three fail independently. Data can sit inside the country's borders while being operated by people under another country's jurisdiction. A stack can be entirely open source and still be run by a supplier who decides when it changes. Most "sovereign" offerings deliver one pillar well and describe all three.</p>
 <p>The deck also sizes the market: from <em>"$96.77B"</em> in 2024 to <em>"$648.87B"</em> by 2033, growing at 23.8% a year. Its 2033 figure matches the current published estimate from Grand View Research, which now puts the market at $117.53 billion in 2025 and the growth rate at 24.1% a year from 2026 to 2033. Treat both as what market forecasts are: a signal of direction, not a measurement.</p>
@@ -431,28 +431,28 @@ td strong { color: var(--accent); font-weight: 600; }
 <p>A few public facts explain why:</p>
 <ul>
 <li><strong>The General Data Protection Regulation</strong> has applied across the European Union since May 2018, and governs how personal data may leave it.</li>
-<li>In July 2020, the EU's Court of Justice, in the case known as <strong>Schrems II</strong>, struck down the framework many companies had relied on to transfer personal data to the United States. A replacement framework was adopted in July 2023. For three years in between, a legal basis that thousands of companies depended on was simply gone. That is the risk a board should notice: not that a rule is strict, but that it can change underneath you.</li>
+<li>In July 2020, the EU's Court of Justice, in the case known as <strong>Schrems II</strong>, struck down the framework many companies had relied on to transfer personal data to the United States. A replacement framework was adopted in July 2023. For three years in between, a legal basis that thousands of companies depended on was simply gone. The risk a board should notice is that a rule can change underneath you.</li>
 <li>The United States' <strong>CLOUD Act</strong>, passed in 2018, allows US authorities to require US-based providers to disclose data in their possession, custody or control, <em>whether it is stored inside or outside the United States</em>. Where the data sits is not the same as whose law reaches it.</li>
 <li>India's <strong>Digital Personal Data Protection Act</strong> was passed in 2023.</li>
 <li>The EU <strong>Data Act</strong>, whose cloud-switching rules began applying in September 2025, makes it a legal requirement that customers can move between providers (Chapter 2).</li>
 </ul>
-<p>None of this is legal advice, and the details belong with counsel. The pattern belongs with the board. For regulated organizations, where data is processed, and by whom, is decided partly by legislatures and courts. The architecture has to be able to answer that decision, not merely hope for a favourable one.</p>
+<p>None of this is legal advice, and the details belong with counsel. The pattern belongs with the board. For regulated organizations, where data is processed, and by whom, is decided partly by legislatures and courts. The architecture has to be able to answer that decision. Hoping for a favourable one is not enough.</p>
 <h2 id="the-ai-question-makes-it-urgent">The AI question makes it urgent</h2>
 <p>Meridian's section eleven is where many organizations are meeting sovereignty for the first time. The reason is AI.</p>
 <p>An operations assistant is only useful if it can see the estate: logs, configuration, alerts, identities, network addresses, and the history of what went wrong. It is, in Vikram's words, the most complete map of your operations anyone has ever built. When that assistant calls a model hosted elsewhere, every prompt carries part of the map with it.</p>
-<p>That is why the strategy document behind this book's platform lists <strong>local-LLM-first</strong> as its first non-negotiable, and treats it as a business decision before a technical one:</p>
+<p>That is why the strategy document behind this book's platform lists local-LLM-first as its first non-negotiable, and treats it as a business decision before a technical one:</p>
 <blockquote>
 <p><em>Treat any cloud LLM as an optional accelerator for specific non-sensitive personas (e.g. documentation drafting), never the default.</em></p>
 </blockquote>
-<p>Two more of its non-negotiables turn AI operations into something a regulator can inspect. Every action an agent takes must be recorded, because <em>"'who told the agent to do what, and what did it do' is a regulatory record, not a debugging aid."</em> And the model that produced each output must be recorded too — <em>"If you ever need to reproduce a decision three years later, you'll need this."</em></p>
+<p>Two more of its non-negotiables turn AI operations into something a regulator can inspect. Every action an agent takes must be recorded, because <em>"'who told the agent to do what, and what did it do' is a regulatory record, not a debugging aid."</em> And the model that produced each output must be recorded too: <em>"If you ever need to reproduce a decision three years later, you'll need this."</em></p>
 <p>The document is also candid about who is asking. The combination it is building is <em>"the feature enterprise Europe / India / public sector buyers actually ask for."</em></p>
 <h2 id="what-sovereignty-looks-like-when-you-measure-it">What sovereignty looks like when you measure it</h2>
 <p class="dateline dateline-record">Build log · 17 September 2026</p>
-<p>Sovereignty is easy to assert and tedious to check. This is what the platform in this book actually does, checked on one day in September.</p>
+<p>Sovereignty is easy to assert and tedious to check. Here is what the platform in this book does, checked on one day in September.</p>
 <p><strong>Where it holds:</strong></p>
 <ul>
 <li><strong>The models are in the room.</strong> All three of the platform's serving agents send their model calls to Ollama, running on the workstation's own GPU, through an address inside the cluster (Chapter 12). The host holds fourteen models, and none of the agents calls a hosted model service.</li>
-<li><strong>A cluster boots without the internet.</strong> Everything a new cluster needs — Kubernetes, its container images, its system settings — was downloaded once, when the golden image was built. Nothing is downloaded when a cluster is created (Chapter 6).</li>
+<li><strong>A cluster boots without the internet.</strong> Everything a new cluster needs (Kubernetes, its container images, its system settings) was downloaded once, when the golden image was built. Nothing is downloaded when a cluster is created (Chapter 6).</li>
 <li><strong>The mesh's root of trust is local.</strong> The certificate authority that issues every workload identity in the service mesh is generated on the platform itself. There is no external certificate authority, <em>"and it also means the demo works air-gapped"</em> (Chapter 11).</li>
 <li><strong>The software is open source.</strong> Cluster API, KubeVirt, k3s, Istio, Sympozium and Ollama are all open projects. No component requires a licence key from a supplier.</li>
 </ul>
@@ -464,7 +464,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <li><strong>Some keys are in the repository.</strong> The cluster certificate authorities used by the fast-build image are committed to the repository, private keys included, under the label <em>"demo use only."</em></li>
 <li><strong>No provenance is recorded.</strong> Nothing in the agent manifests records which model, or which version of its weights, produced an answer. The non-negotiable exists on paper.</li>
 </ul>
-<p>No one of these is a scandal on a demonstration platform, and each has a known fix. Together they make the point this chapter exists to make: <strong>sovereignty is not something you buy. It is an audit you keep passing.</strong> A platform can be built from open source, run on owned hardware and host its own models, and still ship a map of its estate to anyone on the network who asks.</p>
+<p>No one of these is a scandal on a demonstration platform, and each has a known fix. Together they show that sovereignty is not something you buy. It is an audit you keep passing. A platform can be built from open source, run on owned hardware and host its own models, and still ship a map of its estate to anyone on the network who asks.</p>
 <h2 id="the-price-of-keeping-it-at-home">The price of keeping it at home</h2>
 <p>There is a cost to local-LLM-first, and a board should hear it before a vendor hides it.</p>
 <p>The models that fit on hardware you own are smaller than the frontier models available as a service. This book's Part IV shows what that means in practice:</p>
@@ -494,17 +494,17 @@ td strong { color: var(--accent); font-weight: 600; }
 </ul>
 <h2 id="ask-your-team">Ask your team</h2>
 <ol>
-<li><strong>For each AI service we use, where do the prompts and outputs go — and under whose law?</strong></li>
+<li><strong>For each AI service we use, where do the prompts and outputs go, and under whose law?</strong></li>
 <li><strong>Which of our "sovereign" claims have we checked this quarter, and which are we still asserting?</strong></li>
 <li><strong>If a court struck down the legal basis for one of our data flows tomorrow, which systems would have to stop?</strong></li>
 </ol>
 <h2 id="open-the-repo">Open the repo</h2>
 <ul>
-<li><code>Sovereign_Cloud_Agentic_Strategy.md</code> — §4 "Sovereignty Considerations (Non-Negotiables)" and §7 "The Big Picture".</li>
-<li><code>06-sympozium/cluster2-agent.yaml</code> and the other agent manifests — <code>baseURL</code>, where model calls go.</li>
-<li><code>07-istio-advanced/01-install/gen-mesh-ca.sh</code> — the locally generated root of trust.</li>
-<li><code>06-sympozium/agent-egress-ollama.yaml</code> — the agents' egress rule, and its ports.</li>
-<li><code>git ls-files 03-target-cluster/warm-ca</code> — the committed demo certificate authorities.</li>
-<li><code>07-istio-advanced/act5-observability/run.sh</code> — where observability is downloaded from.</li>
+<li><code>Sovereign_Cloud_Agentic_Strategy.md</code>: §4 "Sovereignty Considerations (Non-Negotiables)" and §7 "The Big Picture".</li>
+<li><code>06-sympozium/cluster2-agent.yaml</code> and the other agent manifests: <code>baseURL</code>, where model calls go.</li>
+<li><code>07-istio-advanced/01-install/gen-mesh-ca.sh</code>: the locally generated root of trust.</li>
+<li><code>06-sympozium/agent-egress-ollama.yaml</code>: the agents' egress rule, and its ports.</li>
+<li><code>git ls-files 03-target-cluster/warm-ca</code>: the committed demo certificate authorities.</li>
+<li><code>07-istio-advanced/act5-observability/run.sh</code>: where observability is downloaded from.</li>
 </ul></div>
 </article>

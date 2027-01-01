@@ -390,7 +390,7 @@ pre code { background:none; padding:0; }
   <p class="sub">From Cloud Tenant to Infrastructure Owner<br>a sovereign-Kubernetes story told in chapters</p>
   <p class="byline">Mahipal</p>
   <p class="meta">
-    Second draft · September 2026<br>
+    Second draft · January 2027<br>
     Meridian scenes are composite fiction. Build-log sections, and every number in them,<br>
     were measured on the companion platform repository.
   </p>

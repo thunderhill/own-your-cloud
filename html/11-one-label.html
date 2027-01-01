@@ -421,14 +421,14 @@ td strong { color: var(--accent); font-weight: 600; }
 <p class="dateline dateline-record">Build log · 21 August 2026</p>
 <p>The replacement arrived as <code>07-istio-advanced/</code>: five acts, each of which, in its README's words, <em>"ends with assertions, not screenshots."</em> This chapter covers the first three. Acts 4 and 5 are Chapter 12.</p>
 <p>Before any act, the README opens with a section called <em>"Order is not optional."</em> It is the most important page for a board, because it is about decisions that can only be taken on the first day.</p>
-<p>Joining two clusters into one mesh needs four things fixed when the mesh is installed: a mesh name, a name for each cluster, a network name for each, and a flag that switches on the multi-network design. It also needs both clusters to trust one <strong>root certificate</strong> — the single authority from which every workload's identity is issued. Istio reads that root only when it starts. The install script says what happens if it starts without one:</p>
+<p>Joining two clusters into one mesh needs four things fixed when the mesh is installed: a mesh name, a name for each cluster, a network name for each, and a flag that switches on the multi-network design. It also needs both clusters to trust one root certificate, the single authority from which every workload's identity is issued. Istio reads that root only when it starts. The install script says what happens if it starts without one:</p>
 <blockquote>
 <p><em>if istiod starts without it, it self-signs its own root, and the only repair is to reinstall, which reissues every workload certificate in the mesh.</em></p>
 </blockquote>
 <p>So the root is generated first, and both meshes are installed ready for two clusters, even though the second cluster isn't demonstrated until Act 3. The root is created locally, with no outside certificate authority involved: <em>"that is the sovereign-cloud story, and it also means the demo works air-gapped."</em></p>
 <p>For a CxO the point is general. Some architecture choices are cheap on day one and a full rebuild on day four hundred. Whether you will ever run more than one site is one of them. On 17 September both clusters still reported the same root fingerprint, and each control plane reported its peer as <code>synced</code>.</p>
 <h2 id="the-first-refusal">The first refusal</h2>
-<p>Act 1 puts a front door on cluster1 using the Kubernetes <strong>Gateway API</strong>. The door is declared as a single object, a <code>Gateway</code>. There is no installer and no hand-built proxy. Istio reads the object and creates the proxy Deployment and its Service itself. On 17 September both existed, as <code>edge-istio</code>, serving <code>172.18.255.201</code>.</p>
+<p>Act 1 puts a front door on cluster1 using the Kubernetes Gateway API. The door is declared as a single object, a <code>Gateway</code>. There is no installer and no hand-built proxy. Istio reads the object and creates the proxy Deployment and its Service itself. On 17 September both existed, as <code>edge-istio</code>, serving <code>172.18.255.201</code>.</p>
 <p>The act's real subject is <em>who may do what</em>. Three namespaces play three roles. <code>gateway-infra</code> belongs to the platform team, which owns the Gateway and its certificate. <code>demo-apps</code> belongs to an application team, which owns the routes that send traffic to its services. <code>rogue-tenant</code> is labelled untrusted. The Gateway accepts routes only from namespaces labelled as applications.</p>
 <p>Then the rogue tenant tries to take over the application team's hostname. It writes a route claiming <code>echo.demo.istio.local</code> and pointing it at a service of its choosing. The Kubernetes API accepts the object: the tenant is allowed to write objects in its own namespace. The Gateway refuses to attach it. This is the route's status, read back from the cluster on 17 September:</p>
 <pre><code>Accepted=False  NotAllowedByListeners: hostnames matched parent hostname
@@ -438,15 +438,15 @@ td strong { color: var(--accent); font-weight: 600; }
 <p>That is governance in the platform, not in a wiki page. Permission to write configuration is not permission to receive traffic, and the refusal is written down where anyone can read it. The rest of Act 1 is ordinary good practice, and it was verified again on 17 September: HTTPS with a locally rooted certificate, <code>200</code>; a 90/10 canary release, which measured 8% on 60 requests; and a header that pins internal users to the new version, which held on 10 of 10 requests.</p>
 <h2 id="the-second-refusal">The second refusal</h2>
 <p>Act 1 has one more beat, and it did not appear in the August commit's list of verified results.</p>
-<p>A <strong>ListenerSet</strong> lets an application team add its own entrance to the platform team's Gateway — here, a listener for <code>tenant-a.demo.istio.local</code> on port 8443 — without editing the Gateway itself. The act's ListenerSet borrows the platform team's certificate, which lives in <code>gateway-infra</code>. On 17 September its status read:</p>
+<p>A ListenerSet lets an application team add its own entrance to the platform team's Gateway: here, a listener for <code>tenant-a.demo.istio.local</code> on port 8443, without editing the Gateway itself. The act's ListenerSet borrows the platform team's certificate, which lives in <code>gateway-infra</code>. On 17 September its status read:</p>
 <pre><code>Accepted=False  certificateRef echo-tls/gateway-infra not accessible to a Gateway
 in namespace &quot;demo-apps&quot; (missing a ReferenceGrant?)
 </code></pre>
 <p>The Gateway had refused the demo's own tenant, for the same reason it refused the rogue one. Borrowing something from another team's namespace requires that team to sign a permission slip first, a <code>ReferenceGrant</code>. Nothing in the repository contains one.</p>
-<p>The refusal is correct; the demo is what's wrong. And nobody noticed, because this step prints a status instead of asserting one. It then prints <em>"Gateway now reports attached ListenerSets in its status"</em>, followed by the Gateway's listener names — <code>http https</code>, with nothing attached — and moves on. The verification script does not check it. Both refusals come from the same rule. Only one of them was ever checked.</p>
+<p>The refusal is correct; the demo is what's wrong. And nobody noticed, because this step prints a status instead of asserting one. It then prints <em>"Gateway now reports attached ListenerSets in its status"</em>, followed by the Gateway's listener names: <code>http https</code>, with nothing attached, and moves on. The verification script does not check it. Both refusals come from the same rule. Only one of them was ever checked.</p>
 <h2 id="identity-not-address">Identity, not address</h2>
 <p>Act 2 is the fix for the policy in Chapter 10 that nothing enforced.</p>
-<p>In ambient mode, the component on each node (ztunnel) works with connections, not HTTP requests. For request-level rules, Act 2 adds a <strong>waypoint</strong>: one proxy per namespace, declared, like the front door, as a Gateway object. No proxy is placed inside any application pod. On 17 September each echo pod ran exactly one container, <code>echo</code>.</p>
+<p>In ambient mode, the component on each node (ztunnel) works with connections, not HTTP requests. For request-level rules, Act 2 adds a waypoint: one proxy per namespace, declared, like the front door, as a Gateway object. No proxy is placed inside any application pod. On 17 September each echo pod ran exactly one container, <code>echo</code>.</p>
 <p>Two client deployments are identical in every respect except their Kubernetes service account, <code>trusted</code> or <code>untrusted</code>. The mesh turns that account into a cryptographic identity: <code>spiffe://cluster.local/ns/demo-apps/sa/trusted</code>. The policy names identities, paths and methods, not IP addresses. Measured on 17 September:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -465,7 +465,7 @@ in namespace &quot;demo-apps&quot; (missing a ReferenceGrant?)
 <tr>
 <td><code>untrusted</code></td>
 <td><code>GET /secure</code></td>
-<td><code>403</code> — <em>"RBAC: access denied"</em></td>
+<td><code>403</code>: <em>"RBAC: access denied"</em></td>
 </tr>
 <tr>
 <td><code>trusted</code></td>
@@ -483,12 +483,12 @@ in namespace &quot;demo-apps&quot; (missing a ReferenceGrant?)
 <pre><code>x-forwarded-client-cert=By=spiffe://cluster.local/ns/demo-apps/sa/waypoint;URI=spiffe://cluster.local/ns/demo-apps/sa/trusted
 </code></pre>
 <p>The act also switches the trusted client's service account to <code>untrusted</code>, and access drops to <code>403</code> with no change to the policy and no restart of the application. That beat was not re-run for this chapter.</p>
-<p>The README flags the one mistake that undoes all of this. If the policy is attached to the workloads rather than to the waypoint, it is enforced by ztunnel, which cannot see paths or methods — and it <em>"will silently ignore HTTP path and method rules."</em> That is the same shape of failure as Chapter 10's circuit breaker: a rule that looks enforced and isn't.</p>
+<p>The README flags the one mistake that undoes all of this. If the policy is attached to the workloads rather than to the waypoint, it is enforced by ztunnel, which cannot see paths or methods, and it <em>"will silently ignore HTTP path and method rules."</em> That is the same shape of failure as Chapter 10's circuit breaker: a rule that looks enforced and isn't.</p>
 <p>For a board, this is the counterpart to Chapter 10's plaintext link between clusters. Access is decided by a verifiable identity for the caller, not by where the caller happens to sit on the network. And it can be revoked without touching the application.</p>
 <h2 id="one-label">One label</h2>
 <p>Act 3 joins cluster1 and cluster2. It needs only three things, because the hard decisions were taken at install time.</p>
 <ul>
-<li><strong>An east-west gateway on each side</strong> — the doorway through which one cluster's mesh reaches the other's, over the mesh's encrypted tunnel on port 15008. cluster1's is at <code>172.18.255.202</code>; cluster2's is at <code>.221</code>, because <code>.216</code> still belongs to Chapter 10.</li>
+<li><strong>An east-west gateway on each side</strong>: the doorway through which one cluster's mesh reaches the other's, over the mesh's encrypted tunnel on port 15008. cluster1's is at <code>172.18.255.202</code>; cluster2's is at <code>.221</code>, because <code>.216</code> still belongs to Chapter 10.</li>
 <li><strong>A credential each way</strong>, so each control plane can read the other cluster's list of services. The README records a trap here: on this setup, unless the command is told the real API server address, the credential embeds <code>127.0.0.1</code>, and <em>"the peer cluster then sits at <code>STATUS=timeout</code> while everything else looks healthy."</em> The act waits for both directions to report <code>synced</code> before it continues.</li>
 <li><strong>One label</strong> on the Service, in both clusters:</li>
 </ul>
@@ -502,8 +502,8 @@ in namespace &quot;demo-apps&quot; (missing a ReferenceGrant?)
 <h2 id="morning-and-evening">Morning and evening</h2>
 <p class="dateline dateline-record">Build log · 21 August 2026</p>
 <p>The commit that added the acts landed at 06:36 and reported the tally: <em>"Act 3 success=20 failed=0 — cluster1 scaled to zero, traffic failed over to cluster2 with no config change."</em> The verification script: 22 passed, 0 failed.</p>
-<p>At 18:34 the same day, a second commit recorded a problem. Act 2 enrols the whole namespace in its waypoint. A waypoint, it said, resolves only <em>local</em> endpoints, so once the namespace is enrolled, scaling the local copies to zero gives <em>"503 on every request with the waypoint in path."</em> The evidence was the waypoint's own endpoint list, which held only cluster1's pod addresses. The fix was to take the global service out of the waypoint's path during failover. The console's failover button was built to do exactly that, and to put it back afterwards.</p>
-<p>Put those two commits side by side. The morning's run came straight after Act 2, with the namespace already enrolled. The evening says that configuration fails every request. Both cannot be describing working failover — unless the morning's tally was measuring something other than success.</p>
+<p>At 18:34 the same day, a second commit recorded a problem. Act 2 enrols the whole namespace in its waypoint. A waypoint, it said, resolves only <em>local</em> endpoints, so once the namespace is enrolled, scaling the local copies to zero gives <em>"503 on every request with the waypoint in path."</em> The evidence was the waypoint's own endpoint list, which held only cluster1's pod addresses. The fix was to take the global service out of the waypoint's path during failover. The console's failover button was built to do that, and to put it back afterwards.</p>
+<p>Put those two commits side by side. The morning's run came straight after Act 2, with the namespace already enrolled. The evening says that configuration fails every request. Both cannot be describing working failover, unless the morning's tally was measuring something other than success.</p>
 <h2 id="what-the-counter-counted">What the counter counted</h2>
 <p class="dateline dateline-record">Build log · 17 September 2026</p>
 <p>Here is how Act 3 decides that a call succeeded:</p>
@@ -514,37 +514,37 @@ b=$(call)
 if [[ -n &quot;$b&quot; ]]; then okc=$((okc+1)); else failc=$((failc+1)); fi
 </code></pre>
 <p>A call counts as a success if it returns <em>any text at all</em>. The HTTP status is never examined.</p>
-<p>On 17 September Anita's test was run for real. Echo was scaled to zero in <strong>both</strong> clusters, leaving nothing anywhere to fail over to, and the service was called twenty times. Every call returned <code>503</code>, with a nineteen-byte body: <em>"no healthy upstream."</em> Under Act 3's rule, nineteen bytes count as success. The act would have printed:</p>
+<p>On 17 September Anita's test was run for real. Echo was scaled to zero in both clusters, leaving nothing anywhere to fail over to, and the service was called twenty times. Every call returned <code>503</code>, with a nineteen-byte body: <em>"no healthy upstream."</em> Under Act 3's rule, nineteen bytes count as success. The act would have printed:</p>
 <pre><code>success=20 failed=0
 </code></pre>
-<p>— the same line, character for character, that it prints for a perfect failover. The check could not go red.</p>
+<p>, the same line, character for character, that it prints for a perfect failover. The check could not go red.</p>
 <p>The verification script didn't cover the gap either. Its Act 3 section asserts four things: that both east-west gateways are programmed, that a credential is present, and that the label is present. It checks that the label <em>exists</em>, not that it <em>does</em> anything. None of its twenty-two checks sends a request to a scaled-down service.</p>
 <p>A correct counter did exist. The console's failover action, written that evening, counts only status <code>200</code>, and it measures how long convergence takes instead of assuming it. It is in a different file, and <code>run.sh</code> was never updated to match.</p>
 <p>What the morning's twenty calls actually returned cannot be recovered now. The evening's measurement says <code>503</code>; the morning's counter would have printed the same line either way.</p>
 <h2 id="what-is-actually-true">What is actually true</h2>
 <p>Measured on 17 September by HTTP status, on Istio 1.31 and Kubernetes 1.37, with every change put back afterwards:</p>
-<p><strong>Failover works — even with the waypoint in the path.</strong> The namespace was left enrolled in the waypoint, exactly as the acts leave it, with no opt-out label. cluster1's copies of echo were scaled to zero. All 30 of the next calls returned <code>200</code>, and every one was answered by a pod in cluster2. The first call after the last local pod disappeared was already one of them. The waypoint's endpoint list explains why. In August it held only local pod addresses. Now it also holds cluster2's east-west gateway:</p>
+<p><strong>Failover works, even with the waypoint in the path.</strong> The namespace was left enrolled in the waypoint, as the acts leave it, with no opt-out label. cluster1's copies of echo were scaled to zero. All 30 of the next calls returned <code>200</code>, and every one was answered by a pod in cluster2. The first call after the last local pod disappeared was already one of them. The waypoint's endpoint list explains why. In August it held only local pod addresses. Now it also holds cluster2's east-west gateway:</p>
 <pre><code>envoy://inner_connect_originate/172.18.255.221:15008   HEALTHY   inbound-vip|80|http|echo.demo-apps.svc.cluster.local
 </code></pre>
 <p>The problem recorded that August evening no longer reproduces. The opt-out the console applies is now unnecessary, though harmless. What changed is not established. The Istio upgrade of Chapter 19 is the obvious candidate.</p>
-<p><strong>The other August gotcha still reproduces.</strong> Act 2 also leaves a route that splits in-mesh traffic between the <code>echo-v1</code> and <code>echo-v2</code> Services — and those Services are not global. With that route re-applied and cluster1's copies scaled to zero, 20 of 20 calls returned <code>503</code>. After the route was deleted, the second call returned <code>200</code>, 0.15 seconds later, and the next 20 all did. A route that points at local-only services overrides global routing. Act 3 deletes the route for exactly this reason.</p>
-<p><strong>Healthy traffic does not prefer home.</strong> The Service's manifest says <em>"Local endpoints are preferred; remote ones are used when no healthy local endpoint exists."</em> After its baseline calls, the act prints <em>"traffic served (locality-aware routing prefers in-cluster endpoints)"</em> — without comparing any numbers. Measured with everything healthy, 60 calls split exactly <strong>30 to cluster1 and 30 to cluster2</strong>. The act's own local-or-remote classifier recognises only one of cluster2's three pod names. That day every remote call happened to land on a different one, so the act would have counted all of them as local.</p>
-<p>On one workstation, the price of that split is a fraction of a millisecond: 2.67 ms mean for calls served locally, 2.96 ms for calls served across. Between two real sites, it is a network hop for half of every service's traffic, on a day when nothing is wrong. That is a latency and data-transfer bill, set by a default nobody chose.</p>
+<p><strong>The other August gotcha still reproduces.</strong> Act 2 also leaves a route that splits in-mesh traffic between the <code>echo-v1</code> and <code>echo-v2</code> Services, and those Services are not global. With that route re-applied and cluster1's copies scaled to zero, 20 of 20 calls returned <code>503</code>. After the route was deleted, the second call returned <code>200</code>, 0.15 seconds later, and the next 20 all did. A route that points at local-only services overrides global routing. Act 3 deletes the route for this reason.</p>
+<p><strong>Healthy traffic does not prefer home.</strong> The Service's manifest says <em>"Local endpoints are preferred; remote ones are used when no healthy local endpoint exists."</em> After its baseline calls, the act prints <em>"traffic served (locality-aware routing prefers in-cluster endpoints)"</em>, without comparing any numbers. Measured with everything healthy, 60 calls split exactly 30 to cluster1 and 30 to cluster2. The act's own local-or-remote classifier recognises only one of cluster2's three pod names. That day every remote call happened to land on a different one, so the act would have counted all of them as local.</p>
+<p>On one workstation, the price of that split is a fraction of a millisecond: 2.67 ms mean for calls served locally, 2.96 ms for calls served across. Between two real sites, it is a network hop for half of every service's traffic, on a day when nothing is wrong. A default nobody chose is setting a latency and data-transfer bill.</p>
 <h2 id="what-one-label-bought">What one label bought</h2>
-<p>It is worth being precise about the verdict, because both halves are true.</p>
-<p>The label is real. One line replaced every piece of Chapter 10's plumbing. Failover works and was measured by status code, and the connection between clusters carries identities through an encrypted tunnel. The front door refuses tenants it should refuse — including, by accident, the demo's own.</p>
+<p>Both halves of the verdict are true.</p>
+<p>The label is real. One line replaced every piece of Chapter 10's plumbing. Failover works and was measured by status code, and the connection between clusters carries identities through an encrypted tunnel. The front door refuses tenants it should refuse, including, by accident, the demo's own.</p>
 <p>But the simpler the configuration became, the more the risk moved into the checks. Chapter 10's demo could not fail because its steps didn't depend on each other. This one could not fail because its counter could not tell a response from an error page. The replacement was far better engineering, and it inherited the older demo's habit of printing green.</p>
-<p>One more limit carries over from Chapter 10 unchanged. Act 3 joins the two Kind clusters. The target cluster — the virtual-machine clusters this book is about — is not in the mesh, for the reasons given there.</p>
+<p>One more limit carries over from Chapter 10 unchanged. Act 3 joins the two Kind clusters. The target cluster (the virtual-machine clusters this book is about) is not in the mesh, for the reasons given there.</p>
 <hr class="scene-break" />
 <p class="dateline dateline-fiction">Meridian · two weeks later</p>
 <p>Vikram put two terminal screenshots side by side on the wall screen. Both ended with the same line: <code>success=20 failed=0</code>.</p>
 <p>"The left one is failover working," he said. "The right one is both sites down."</p>
 <p>Anita looked for a long time. "So the check I asked to see go red can't."</p>
-<p>"It couldn't. It counts replies, and an error page is a reply. The failover itself works — we measured it properly. Every one of thirty calls came back from the other site."</p>
+<p>"It couldn't. It counts replies, and an error page is a reply. The failover itself works. We measured it properly. Every one of thirty calls came back from the other site."</p>
 <p>"And when nothing is broken?"</p>
 <p>"Half our traffic crosses to the other site anyway. Nobody set that. It's the default."</p>
 <p>"That one isn't an engineering question," Anita said. "That's a bill." She took a pen to the list from the week before and added a line at the bottom. "New rule. No check goes on a dashboard of mine until someone has watched it fail on purpose. And the traffic split comes to me with a cost attached, and we choose it."</p>
-<figure class="figure"><img alt="Two terminal panels, working failover and total outage, printing the identical success line." src="../figures/fig-11-3-two-identical-screens.svg" /><figcaption>Figure 11.3 — One check, two opposite realities, the same output.</figcaption></figure>
+<figure class="figure"><img alt="Two terminal panels, working failover and total outage, printing the identical success line." src="../figures/fig-11-3-two-identical-screens.svg" /><figcaption>Figure 11.3: One check, two opposite realities, the same output.</figcaption></figure>
 <div class="endmatter"><h2 id="the-ledger">The ledger</h2>
 <ul>
 <li><strong>Built (21 August 2026):</strong> a Gateway API front door with a team ownership split; request-level authorization on cryptographic identity, with no proxy in any application pod; one mesh across two clusters under a single local root certificate; a cross-cluster service declared with one label.</li>
@@ -556,20 +556,20 @@ if [[ -n &quot;$b&quot; ]]; then okc=$((okc+1)); else failc=$((failc+1)); fi
 </ul>
 <h2 id="ask-your-team">Ask your team</h2>
 <ol>
-<li><strong>When did we last watch this check fail — deliberately?</strong></li>
+<li><strong>When did we last watch this check fail, deliberately?</strong></li>
 <li><strong>If our primary site and our backup were both down, which of our dashboards would still be green?</strong></li>
 <li><strong>How much of our traffic crosses between sites when nothing is wrong, and who decided that?</strong></li>
 </ol>
 <h2 id="open-the-repo">Open the repo</h2>
 <ul>
-<li><code>07-istio-advanced/README.md</code> — the before/after table, "Order is not optional", and "Gotchas found while building this".</li>
-<li><code>07-istio-advanced/01-install/gen-mesh-ca.sh</code> and <code>istio-values-cluster1.yaml</code> — the day-one decisions.</li>
-<li><code>07-istio-advanced/act1-gateway/03-gateway.yaml</code>, <code>05-rogue-route.yaml</code>, <code>06-listenerset.yaml</code> — both refusals.</li>
-<li><code>07-istio-advanced/act2-waypoint/01-authz.yaml</code> — the identity policy, and the comment about attaching it to the waypoint.</li>
-<li><code>07-istio-advanced/act3-multicluster/run.sh</code> — <code>call()</code> and the tally; <code>03-global-service.yaml</code> — the label.</li>
-<li><code>ui/backend/handlers/istio_actions.go</code> — <code>HandleIstioFailover</code>: the counter that checks for <code>200</code>, with convergence measured.</li>
-<li><code>07-istio-advanced/verify.sh</code>, section 5 — what the Act 3 checks do and do not assert.</li>
-<li><code>istioctl proxy-config endpoints deploy/waypoint.demo-apps --context kind-cluster1 | grep echo</code> — whether the waypoint can see the other cluster.</li>
-<li><strong>Without the repo:</strong> Appendix G.4 quotes both counters side by side — the act's non-empty-body check, and the console's status-code check.</li>
+<li><code>07-istio-advanced/README.md</code>: the before/after table, "Order is not optional", and "Gotchas found while building this".</li>
+<li><code>07-istio-advanced/01-install/gen-mesh-ca.sh</code> and <code>istio-values-cluster1.yaml</code>: the day-one decisions.</li>
+<li><code>07-istio-advanced/act1-gateway/03-gateway.yaml</code>, <code>05-rogue-route.yaml</code>, <code>06-listenerset.yaml</code>: both refusals.</li>
+<li><code>07-istio-advanced/act2-waypoint/01-authz.yaml</code>: the identity policy, and the comment about attaching it to the waypoint.</li>
+<li><code>07-istio-advanced/act3-multicluster/run.sh</code>: <code>call()</code> and the tally; <code>03-global-service.yaml</code>: the label.</li>
+<li><code>ui/backend/handlers/istio_actions.go</code>: <code>HandleIstioFailover</code>: the counter that checks for <code>200</code>, with convergence measured.</li>
+<li><code>07-istio-advanced/verify.sh</code>, section 5: what the Act 3 checks do and do not assert.</li>
+<li><code>istioctl proxy-config endpoints deploy/waypoint.demo-apps --context kind-cluster1 | grep echo</code>: whether the waypoint can see the other cluster.</li>
+<li><strong>Without the repo:</strong> Appendix G.4 quotes both counters side by side: the act's non-empty-body check, and the console's status-code check.</li>
 </ul></div>
 </article>

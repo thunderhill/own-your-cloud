@@ -414,7 +414,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <p>"Apply to ready," Vikram said. "Every time we change something, we run it and watch that number."</p>
 <p>"And when it doesn't move?"</p>
 <p>"Then the change didn't work."</p>
-<p>"Or it worked, and something else got slower." She turned to him. "If finance sent me our cloud bill as one number — no line items, no accounts, just a total — what would I do with it?"</p>
+<p>"Or it worked, and something else got slower." She turned to him. "If finance sent me our cloud bill as one number, with no line items and no accounts, just a total, what would I do with it?"</p>
 <p>"Send it back."</p>
 <p>"So why is this one allowed to be a single number?"</p>
 <p>Vikram looked at the display. "Because nobody has built the itemized version."</p>
@@ -425,24 +425,24 @@ td strong { color: var(--accent); font-weight: 600; }
 <p>For most of 2026 the platform's cluster-build time was measured by <code>scripts/time-to-ready.sh</code>: seventy lines of shell that note the time, apply the cluster manifest, poll until two nodes report <code>Ready</code>, and print one line.</p>
 <pre><code>RESULT: 48.520s (2 nodes Ready)
 </code></pre>
-<p>It is a perfectly reasonable script, and it shaped a summer of decisions. On its word, two golden-image experiments were built, baked, measured, and abandoned — the dead ends Chapter 8 tells in full. Each took a full bake cycle to disprove, because a single total cannot say <em>which part</em> of a cluster build a change affected, only whether the whole moved. It also could not separate a real improvement from a quiet afternoon: an early run of the warm image recorded 35 seconds that turned out to be <em>"quiet-host luck rather than a real improvement."</em></p>
-<p>In September, before anyone was allowed to optimize anything, the brief described in Chapter 8 made one step mandatory: <em>"Step 1 (mandatory, before any optimisation): instrument the phases."</em> It listed the phases it wanted — VM creation to running, kernel start to cloud-init finished, k3s start to the API's first healthy answer, worker join, each node Ready — and it distrusted its own starting estimate: <em>"The 17/17/18 split above is a coarse estimate — confirm or correct it before acting on it."</em></p>
+<p>It is a perfectly reasonable script, and it shaped a summer of decisions. On its word, two golden-image experiments were built, baked, measured, and abandoned, the dead ends Chapter 8 tells in full. Each took a full bake cycle to disprove, because a single total cannot say <em>which part</em> of a cluster build a change affected, only whether the whole moved. It also could not separate a real improvement from a quiet afternoon: an early run of the warm image recorded 35 seconds that turned out to be <em>"quiet-host luck rather than a real improvement."</em></p>
+<p>In September, before anyone was allowed to optimize anything, the brief described in Chapter 8 made one step mandatory: <em>"Step 1 (mandatory, before any optimisation): instrument the phases."</em> It listed the phases it wanted (VM creation to running, kernel start to cloud-init finished, k3s start to the API's first healthy answer, worker join, each node Ready) and it distrusted its own starting estimate: <em>"The 17/17/18 split above is a coarse estimate — confirm or correct it before acting on it."</em></p>
 <h2 id="a-cluster-you-cannot-log-into">A cluster you cannot log into</h2>
 <p>The brief also suggested how to see inside the virtual machines: log in over SSH and run <code>systemd-analyze</code>, since <em>"SSH key and user <code>ubuntu</code> are baked in."</em></p>
 <p>That was not possible. On this cluster, the KubeVirt API service that <code>virtctl console</code> and <code>virtctl ssh</code> depend on reported <code>Available=False</code>. The obvious way into the guests was closed.</p>
 <p>So the instrument was built from what the platform already writes down, without logging in to anything. Its header lists every source:</p>
 <ul>
-<li><strong>Creation timestamps</strong> on the Cluster API and KubeVirt objects — how long the controllers took to turn a manifest into a virtual machine.</li>
-<li><strong>Phase transition timestamps</strong> on each VM instance — scheduled, running.</li>
-<li><strong>Container start times</strong> inside each VM's launcher pod — the disk container, the console container, the one that runs QEMU.</li>
-<li><strong>The guest's serial console</strong>, which KubeVirt already copies into a pod log — kernel, initramfs, systemd, cloud-init, and k3s milestones, as the guest printed them.</li>
-<li><strong>Each node's <code>Ready</code> transition</strong> — the metric itself.</li>
+<li><strong>Creation timestamps</strong> on the Cluster API and KubeVirt objects: how long the controllers took to turn a manifest into a virtual machine.</li>
+<li><strong>Phase transition timestamps</strong> on each VM instance: scheduled, running.</li>
+<li><strong>Container start times</strong> inside each VM's launcher pod: the disk container, the console container, the one that runs QEMU.</li>
+<li><strong>The guest's serial console</strong>, which KubeVirt already copies into a pod log: kernel, initramfs, systemd, cloud-init, and k3s milestones, as the guest printed them.</li>
+<li><strong>Each node's <code>Ready</code> transition</strong>: the metric itself.</li>
 <li><strong>A probe on the host</strong> that tries the control plane's virtual IP every quarter-second, recording the first TCP connection and the first healthy <code>/readyz</code> answer.</li>
 </ul>
 <p>The result, <code>scripts/phase-timings.sh</code>, is read-only and needs nothing installed inside the guest. It also has a <code>--collect-only</code> mode that changes nothing at all and reconstructs the table for whatever VMs are already running.</p>
 <h2 id="anchoring-a-clock-that-starts-at-zero">Anchoring a clock that starts at zero</h2>
 <p>One problem had an elegant answer, and it is worth a moment.</p>
-<p>A guest kernel does not timestamp its log lines with the time of day. It uses seconds since boot — <code>[   15.738316]</code> — so a serial console full of milestones says how long each took after the machine started, but not <em>when</em> the machine started. Without that, the guest's timeline cannot be placed on the same clock as the Kubernetes objects around it.</p>
+<p>A guest kernel does not timestamp its log lines with the time of day. It uses seconds since boot (<code>[   15.738316]</code>) so a serial console full of milestones says how long each took after the machine started, but not <em>when</em> the machine started. Without that, the guest's timeline cannot be placed on the same clock as the Kubernetes objects around it.</p>
 <p>The answer was already in the log. Cloud-init prints lines that carry <em>both</em> clocks at once:</p>
 <pre><code>running 'init' at Wed, 09 Sep 2026 06:44:19 +0000. Up 6.81 seconds.
 </code></pre>
@@ -451,13 +451,13 @@ td strong { color: var(--accent); font-weight: 600; }
 <p>Most of the instrument's 320 lines are not measurement. They are defenses against its own data, and each one is recorded in a comment because each one produced a wrong answer first.</p>
 <ul>
 <li><strong>The login prompt interleaves with the kernel log.</strong> A console line can read <code>target-cluster-cp login: [   15.738316] cloud-init[976]: ...</code>. A search anchored to the start of the line <em>"silently drops exactly the late lines we care about."</em> The fix was to search anywhere in the line, and to require a decimal timestamp so that a process ID like <code>cloud-init[976]</code> is not mistaken for one.</li>
-<li><strong>Two clocks disagree by a second.</strong> VM phase timestamps and container start times are both rounded to the second, and are written by different components. Mixing them <em>"yields negative durations."</em> The launcher pod's own creation time became the anchor for that phase instead — and even so, a one-second rounding can still produce a small negative number in a table.</li>
+<li><strong>Two clocks disagree by a second.</strong> VM phase timestamps and container start times are both rounded to the second, and are written by different components. Mixing them <em>"yields negative durations."</em> The launcher pod's own creation time became the anchor for that phase instead, and even so, a one-second rounding can still produce a small negative number in a table.</li>
 <li><strong>The disk container is gone by the time you look.</strong> It runs once and exits, so its start time lives in a different status field from the console container's, which keeps running.</li>
 <li><strong>A background probe can freeze its own caller.</strong> The host probe is started in the background and its process ID is read back through command substitution, which waits until every process holding the output pipe has exited. Without redirecting the probe's output, the script <em>"deadlocks the caller before it can even apply the manifest."</em></li>
 </ul>
 <p>None of this is glamorous, and all of it is the job. An instrument is mostly the code that stops it from lying.</p>
 <h2 id="the-first-reading">The first reading</h2>
-<p>On 9 September the instrument ran three clean builds of the warm path, re-measuring the baseline in the same session as the brief required. The baseline was not 48.5 seconds but 50.0 — runs of 52.7, 50.0, and 46.6. Here is where those seconds went, median of three:</p>
+<p>On 9 September the instrument ran three clean builds of the warm path, re-measuring the baseline in the same session as the brief required. The baseline was not 48.5 seconds but 50.0: runs of 52.7, 50.0, and 46.6. Here is where those seconds went, median of three:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -505,26 +505,26 @@ td strong { color: var(--accent); font-weight: 600; }
 </tbody>
 </table></div>
 <p>Two findings came out of the first reading, and together they redirected the whole effort.</p>
-<p>The coarse estimate had given the control plane's k3s startup seventeen seconds. The instrument measured seven. Both image experiments had been built on the theory that k3s startup was the slow part — and that theory had bet on a phase worth fifteen percent of the total.</p>
-<p>And the top two rows: <strong>thirty-six percent of the wall clock — 16.6 seconds — elapsed before the guest kernel printed its first character.</strong> No change to the golden image could touch any of it, because none of it happens inside the image. Of those seconds, the table labelled eight as <em>"containerDisk unpack"</em> — a label that Chapter 8 shows was a guess, and wrong.</p>
+<p>The coarse estimate had given the control plane's k3s startup seventeen seconds. The instrument measured seven. Both image experiments had been built on the theory that k3s startup was the slow part, and that theory had bet on a phase worth fifteen percent of the total.</p>
+<p>And the top two rows: thirty-six percent of the wall clock (16.6 seconds) elapsed before the guest kernel printed its first character. No change to the golden image could touch any of it, because none of it happens inside the image. Of those seconds, the table labelled eight as <em>"containerDisk unpack"</em>, a label that Chapter 8 shows was a guess, and wrong.</p>
 <p>What the team did with that table is the next chapter. This chapter has one more thing to say about the instrument itself, because it was discovered while this chapter was being written.</p>
 <hr class="scene-break" />
 <p class="dateline dateline-record">Build log · 17 September 2026</p>
 <h2 id="the-stopwatch-that-stopped-early">The stopwatch that stopped early</h2>
-<p>After the platform upgrade in Chapter 19, the same instrument reported a cluster build of <strong>23.9 seconds</strong> — 23.9, 24.1, and 23.7 across three runs, a spread of only 0.4 seconds. Ten seconds faster than before the upgrade, and steadier. The number went into the platform's operating notes, into two chapters of this book, and into an answer about how the platform got under forty seconds.</p>
+<p>After the platform upgrade in Chapter 19, the same instrument reported a cluster build of 23.9 seconds: 23.9, 24.1, and 23.7 across three runs, a spread of only 0.4 seconds. Ten seconds faster than before the upgrade, and steadier. The number went into the platform's operating notes, into two chapters of this book, and into an answer about how the platform got under forty seconds.</p>
 <p>It was wrong, and the instrument's own output said so to anyone who looked closely.</p>
 <p>In all three tables, and in a fourth run later that day, one row was empty:</p>
 <pre><code>  [WORKER]
   ...
   E node Ready                                        —      —
 </code></pre>
-<p>And the total at the bottom of each table — labelled <em>"TOTAL time-to-ready (both nodes)"</em> — was identical, to the tenth of a second, to the <strong>control plane's</strong> Ready time. Reading the code explained why. The total is the later of the two nodes' Ready times, and when one of them is missing, it is silently treated as zero. With the worker's timestamp absent, the "both nodes" total was the control plane alone.</p>
-<p>That raised a second question: why was the worker's timestamp missing? Queried by hand the next morning, the same worker node reported its Ready time without trouble — seven seconds after the control plane's. So the instrument had looked for it <em>before the worker was Ready</em>. And it had looked then because its wait loop — like the older one-number script — stops when <em>two nodes</em> report Ready.</p>
+<p>And the total at the bottom of each table (labelled <em>"TOTAL time-to-ready (both nodes)"</em>) was identical, to the tenth of a second, to the control plane's Ready time. Reading the code explained why. The total is the later of the two nodes' Ready times, and when one of them is missing, it is silently treated as zero. With the worker's timestamp absent, the "both nodes" total was the control plane alone.</p>
+<p>That raised a second question: why was the worker's timestamp missing? Queried by hand the next morning, the same worker node reported its Ready time without trouble, seven seconds after the control plane's. So the instrument had looked for it <em>before the worker was Ready</em>. And it had looked then because its wait loop (like the older one-number script) stops when <em>two nodes</em> report Ready.</p>
 <p>On 17 September, the platform's canonical timer, <code>time-to-ready.sh</code>, was run three times and reported 26.1, 24.9, and 25.6 seconds, each with <em>"(2 nodes Ready)"</em>. Immediately afterwards, the cluster's node list was read by name. It did not contain a worker at all. It contained the control plane and this:</p>
 <pre><code>node ubuntu-bake-vm-warm    Ready at 2026-09-16T07:10:37Z
 </code></pre>
-<p><code>ubuntu-bake-vm-warm</code> is the virtual machine the warm golden image was <em>baked</em> on. Chapter 6's warm image carries a copy of k3s's datastore from bake time, and that datastore still contains the bake machine's Node object — with a <code>Ready</code> status stamped at 07:10 on 16 September, while the image was being baked. Every new cluster booted from that image begins life believing it already has a second, healthy node.</p>
-<p>The repository knew about the ghost. Since June, the control plane has run a cleanup job at startup that deletes it: a background unit that tries every two seconds, for up to two minutes, and does not block anything while it waits. That keeps the cluster tidy. But it runs <em>concurrently</em> with every stopwatch that counts Ready nodes. In every run measured on 17 September, when the control plane turned Ready, the ghost was still there. The count reached two, and the clock stopped — with the real worker still booting.</p>
+<p><code>ubuntu-bake-vm-warm</code> is the virtual machine the warm golden image was <em>baked</em> on. Chapter 6's warm image carries a copy of k3s's datastore from bake time, and that datastore still contains the bake machine's Node object, with a <code>Ready</code> status stamped at 07:10 on 16 September, while the image was being baked. Every new cluster booted from that image begins life believing it already has a second, healthy node.</p>
+<p>The repository knew about the ghost. Since June, the control plane has run a cleanup job at startup that deletes it: a background unit that tries every two seconds, for up to two minutes, and does not block anything while it waits. That keeps the cluster tidy. But it runs <em>concurrently</em> with every stopwatch that counts Ready nodes. In every run measured on 17 September, when the control plane turned Ready, the ghost was still there. The count reached two, and the clock stopped, with the real worker still booting.</p>
 <p>Measured again on 17 September, naming each node rather than counting them, three clean runs from <code>kubectl apply</code>:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -545,7 +545,7 @@ td strong { color: var(--accent); font-weight: 600; }
 <td style="text-align: right;">24.7 s</td>
 </tr>
 <tr>
-<td>Worker Ready — both nodes</td>
+<td>Worker Ready, both nodes</td>
 <td style="text-align: right;">30.4 s</td>
 <td style="text-align: right;">35.1 s</td>
 <td style="text-align: right;">33.7 s</td>
@@ -554,19 +554,19 @@ td strong { color: var(--accent); font-weight: 600; }
 </tbody>
 </table></div>
 <p>In every run, at the moment the control plane first reported Ready, the node list read: control plane <code>Ready</code>, <code>ubuntu-bake-vm-warm</code> <code>Ready</code>. No worker.</p>
-<p>The upgraded platform builds a two-node cluster in <strong>33.7 seconds</strong>, median of three. Before the upgrade the figure was 34.5. The upgrade did not make the cluster ten seconds faster. Within the noise of three runs, it changed nothing.</p>
+<p>The upgraded platform builds a two-node cluster in 33.7 seconds, median of three. Before the upgrade the figure was 34.5. The upgrade did not make the cluster ten seconds faster. Within the noise of three runs, it changed nothing.</p>
 <p>Two weeks later the same build measured 18.1 seconds. Chapter 8's last section explains how, including one change that only became possible on the upgraded k3s. The 33.7 here is the figure as it stood on 17 September. By 21 October it was about nine seconds, with the control plane no longer in a VM at all.</p>
 <p>The tight 0.4-second spread that made 23.9 look so trustworthy was not a sign of a stable pipeline. Measured by name, the spread is 4.7 seconds. The instrument had simply been timing the steadier half of the cluster.</p>
-<p>Two more things turned up in the same hour. The worker's install path never prints the <em>"k3s started"</em> line the instrument searches for — the control plane prints it at 12.8 seconds, the worker never does — so that row could never have been filled. And the KubeVirt API that was unavailable on 9 September, and that forced the instrument's no-login design, reports <code>Available=True</code> on the rebuilt cluster. The constraint that shaped the instrument did not survive the rebuild. The instrument's virtues did: nothing on the guests, nothing changed by measuring.</p>
-<p>What this does not overturn deserves the same precision. The 9 September tables report a worker-join phase, which means the worker's Ready time was captured in those runs — so, as far as the surviving tables show, the chain from 50.0 to 34.5 seconds in Chapter 8 was a both-nodes measurement. But the raw files behind those tables were not kept, so that cannot be re-checked. The 16 September files were kept, in a temporary directory — which is the only reason this chapter could find its own mistake.</p>
+<p>Two more things turned up in the same hour. The worker's install path never prints the <em>"k3s started"</em> line the instrument searches for (the control plane prints it at 12.8 seconds, the worker never does) so that row could never have been filled. And the KubeVirt API that was unavailable on 9 September, and that forced the instrument's no-login design, reports <code>Available=True</code> on the rebuilt cluster. The constraint that shaped the instrument did not survive the rebuild. The instrument's virtues did: nothing on the guests, nothing changed by measuring.</p>
+<p>What this does not overturn deserves the same precision. The 9 September tables report a worker-join phase, which means the worker's Ready time was captured in those runs; so, as far as the surviving tables show, the chain from 50.0 to 34.5 seconds in Chapter 8 was a both-nodes measurement. But the raw files behind those tables were not kept, so that cannot be re-checked. The 16 September files were kept, in a temporary directory, which is the only reason this chapter could find its own mistake.</p>
 <h2 id="what-an-instrument-owes-you">What an instrument owes you</h2>
 <p>The lessons are unglamorous, and they apply to any number a business steers by.</p>
 <ul>
 <li><strong>Name what you count.</strong> "Two nodes Ready" was satisfied by a node that did not exist. "The control plane and the worker are Ready" could not have been.</li>
 <li><strong>A missing value is not zero.</strong> A dashboard that renders a gap as a zero will one day report an improvement that never happened.</li>
 <li><strong>Keep the raw data behind the headline.</strong> The correction was possible only because one run's files survived in a temporary directory.</li>
-<li><strong>Re-verify the instrument whenever the thing it measures changes.</strong> A new image, a new version, a new cluster — each can quietly change what a count means.</li>
-<li><strong>Be most suspicious of good news.</strong> A number that improves by thirty percent with no change anyone can point to is not a result. It is a question about the stopwatch.</li>
+<li><strong>Re-verify the instrument whenever the thing it measures changes.</strong> A new image, a new version, a new cluster: each can quietly change what a count means.</li>
+<li><strong>Be most suspicious of good news.</strong> A number that improves by thirty percent with no change anyone can point to is a question about the stopwatch.</li>
 </ul>
 <hr class="scene-break" />
 <p class="dateline dateline-fiction">Meridian · the following Monday</p>
@@ -578,31 +578,31 @@ td strong { color: var(--accent); font-weight: 600; }
 <p>Anita looked at the display for a moment. "When a number improves and nobody can say why," she said, "it gets audited before it gets celebrated. Put that on the wall too."</p>
 <p>"Under the numbers?"</p>
 <p>"Above them," she said. "An instrument is a claim too."</p>
-<figure class="figure"><img alt="Stacked timeline of a fifty-second cluster build in six phases, with a bracket marking 16.6 seconds before the guest kernel starts." src="../figures/fig-07-1-boot-timeline.svg" /><figcaption>Figure 7.1 — Where fifty seconds went, and where the golden image could not help.</figcaption></figure>
+<figure class="figure"><img alt="Stacked timeline of a fifty-second cluster build in six phases, with a bracket marking 16.6 seconds before the guest kernel starts." src="../figures/fig-07-1-boot-timeline.svg" /><figcaption>Figure 7.1: Where fifty seconds went, and where the golden image could not help.</figcaption></figure>
 <div class="endmatter"><h2 id="the-ledger">The ledger</h2>
 <ul>
-<li><strong>Built:</strong> a read-only, 320-line instrument that reconstructs a cluster build from records the platform already keeps — object timestamps, pod status, the guest's serial console, node transitions, and a host-side probe.</li>
+<li><strong>Built:</strong> a read-only, 320-line instrument that reconstructs a cluster build from records the platform already keeps: object timestamps, pod status, the guest's serial console, node transitions, and a host-side probe.</li>
 <li><strong>First reading (9 September):</strong> 36% of the wall clock passed before the guest kernel started; the "slow k3s startup" theory behind two failed experiments had bet on 15% of it.</li>
 <li><strong>Enabled:</strong> the two fixes in Chapter 8.</li>
 <li><strong>Found wrong (17 September):</strong> a node count satisfied by a ghost Node baked into the golden image; a "both nodes" total that treated a missing worker timestamp as zero; a worker milestone the worker never logs.</li>
-<li><strong>Corrected:</strong> the upgraded platform builds both nodes in 33.7 seconds (median of three; control plane alone, 24.7) — not 23.9, and no measurable change from before the upgrade.</li>
+<li><strong>Corrected:</strong> the upgraded platform builds both nodes in 33.7 seconds (median of three; control plane alone, 24.7), not 23.9, and no measurable change from before the upgrade.</li>
 <li><strong>Still owed:</strong> both timing scripts still count nodes rather than naming them; the 9 September raw files no longer exist to re-check.</li>
 <li><strong>Since (30 September):</strong> 18.1 s for both nodes, median of five, measured by name (Chapter 8).</li>
 <li><strong>Since (21 October):</strong> about 9 s, with the control plane hosted as a pod (Chapter 8). The serial console this chapter read its boot timeline from is no longer logged, because logging it cost 1.2 seconds.</li>
 </ul>
 <h2 id="ask-your-team">Ask your team</h2>
 <ol>
-<li><strong>When a metric improves, what do we check first — the change, or the instrument?</strong></li>
+<li><strong>When a metric improves, what do we check first: the change, or the instrument?</strong></li>
 <li><strong>What do our dashboards do with missing data: show a gap, or show a zero?</strong></li>
 <li><strong>Do we keep the raw data behind our headline numbers long enough for someone to prove them wrong?</strong></li>
 </ol>
 <h2 id="open-the-repo">Open the repo</h2>
 <ul>
-<li><code>scripts/phase-timings.sh</code> — the instrument; its header lists every data source, and <code>--collect-only</code> changes nothing.</li>
-<li><code>scripts/time-to-ready.sh</code> — the one-number timer it replaced, and whose "two nodes Ready" condition it shares.</li>
-<li><code>docs/fable-cluster-speed-prompt.md</code> — the brief's mandatory Step 1.</li>
-<li><code>docs/sub-60s-cluster-strategy.md</code> — "Phase-level measurement", with the 9 September budget.</li>
-<li><code>03-target-cluster/target-cluster-warm.yaml</code> — the <code>warm-ghost-node-cleanup</code> step, and why it must run first.</li>
+<li><code>scripts/phase-timings.sh</code>: the instrument; its header lists every data source, and <code>--collect-only</code> changes nothing.</li>
+<li><code>scripts/time-to-ready.sh</code>: the one-number timer it replaced, and whose "two nodes Ready" condition it shares.</li>
+<li><code>docs/fable-cluster-speed-prompt.md</code>: the brief's mandatory Step 1.</li>
+<li><code>docs/sub-60s-cluster-strategy.md</code>: "Phase-level measurement", with the 9 September budget.</li>
+<li><code>03-target-cluster/target-cluster-warm.yaml</code>: the <code>warm-ghost-node-cleanup</code> step, and why it must run first.</li>
 <li>The ghost, live: list the target cluster's nodes the moment the control plane turns <code>Ready</code>, and look for <code>ubuntu-bake-vm-warm</code>.</li>
 <li><strong>Without the repo:</strong> Appendix G.2 quotes the <code>warm-ghost-node-cleanup</code> step and the ordering comment above it.</li>
 </ul></div>
